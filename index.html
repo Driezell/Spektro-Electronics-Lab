@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spektro Electronics Lab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #0088CC;
+            --primary-dark: #006699;
+            --secondary: #8BC34A;
+            --accent: #FF9800;
+            --success: #4CAF50;
+            --danger: #f44336;
+            --bg-gradient: linear-gradient(135deg, #e8f4fc 0%, #d4ecf9 100%);
+            --card-shadow: 0 8px 32px rgba(0, 136, 204, 0.15);
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: #2c3e50;
+        }
+        .screen { display: none; min-height: 100vh; padding: 20px; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .header { text-align: center; padding: 20px; position: relative; }
+        .header h1 {
+            font-size: 2.5rem; font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        }
+        .header .subtitle { font-size: 1.2rem; color: #666; }
+
+        .back-btn {
+            position: absolute; left: 20px; top: 50%; transform: translateY(-50%);
+            background: var(--primary); color: white; border: none;
+            padding: 12px 20px; border-radius: 12px; font-size: 1rem; font-weight: 600;
+            cursor: pointer; font-family: 'Nunito', sans-serif; transition: all 0.3s;
+        }
+        .back-btn:hover { background: var(--primary-dark); }
+
+        .progress-container {
+            max-width: 600px; margin: 20px auto; background: white;
+            border-radius: 20px; padding: 15px 20px; box-shadow: var(--card-shadow);
+        }
+        .progress-label { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: 600; }
+        .progress-bar { height: 20px; background: #e0e0e0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--secondary), var(--primary)); border-radius: 10px; transition: width 0.5s; }
+
+        .menu-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px; max-width: 1000px; margin: 40px auto; padding: 0 20px;
+        }
+        .menu-card {
+            background: white; border-radius: 24px; padding: 30px; text-align: center;
+            cursor: pointer; transition: all 0.3s; box-shadow: var(--card-shadow); border: 3px solid transparent;
+        }
+        .menu-card:hover { transform: translateY(-8px); box-shadow: 0 16px 48px rgba(0,136,204,0.25); }
+        .menu-card.parts { border-color: var(--accent); }
+        .menu-card.parts:hover { background: #fff8e1; }
+        .menu-card.projects { border-color: var(--secondary); }
+        .menu-card.projects:hover { background: #f1f8e9; }
+        .menu-card.learn { border-color: var(--primary); }
+        .menu-card.learn:hover { background: #e3f2fd; }
+        .menu-card .icon { font-size: 4rem; margin-bottom: 15px; }
+        .menu-card h2 { font-size: 1.5rem; margin-bottom: 10px; }
+        .menu-card p { color: #666; font-size: 1rem; line-height: 1.5; }
+
+        .component-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px; max-width: 1200px; margin: 30px auto; padding: 0 20px;
+        }
+        .component-card {
+            background: white; border-radius: 16px; padding: 20px; text-align: center;
+            cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        .component-card:hover { transform: translateY(-5px) scale(1.02); box-shadow: 0 8px 32px rgba(0,136,204,0.2); }
+        .component-card .comp-icon { font-size: 2.5rem; margin-bottom: 10px; }
+        .component-card h3 { font-size: 1rem; margin-bottom: 5px; }
+        .component-card .comp-code {
+            font-size: 0.85rem; color: var(--primary); font-weight: 700;
+            background: #e3f2fd; padding: 4px 10px; border-radius: 8px; display: inline-block;
+        }
+
+        .chip-section { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .chip-section h2 { text-align: center; font-size: 1.8rem; margin-bottom: 20px; color: var(--primary); }
+        .chip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+        .chip-card {
+            background: white; border-radius: 20px; padding: 25px;
+            box-shadow: var(--card-shadow); cursor: pointer; transition: all 0.3s;
+        }
+        .chip-card:hover { transform: translateY(-5px); }
+        .chip-card.music { border-left: 5px solid #c62828; }
+        .chip-card.alarm { border-left: 5px solid #c62828; }
+        .chip-card.space { border-left: 5px solid #1565c0; }
+        .chip-header { display: flex; align-items: center; gap: 15px; margin-bottom: 15px; }
+        .chip-icon {
+            width: 60px; height: 40px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 800; font-size: 1.2rem;
+        }
+        .chip-icon.u1, .chip-icon.u2 { background: #c62828; }
+        .chip-icon.u3 { background: #1565c0; }
+        .chip-card h3 { font-size: 1.3rem; }
+        .chip-card .chip-desc { color: #666; line-height: 1.6; margin-bottom: 15px; }
+        .chip-card .learn-more { color: var(--primary); font-weight: 700; }
+
+        .project-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px; max-width: 1200px; margin: 30px auto; padding: 0 20px;
+        }
+        .project-card {
+            background: white; border-radius: 20px; overflow: hidden;
+            cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 20px rgba(0,0,0,0.1); position: relative;
+        }
+        .project-card:hover { transform: translateY(-8px); box-shadow: 0 12px 40px rgba(0,136,204,0.2); }
+        .project-card.completed { border: 3px solid var(--success); }
+        .project-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            padding: 20px; color: white; position: relative;
+        }
+        .project-header.basics { background: linear-gradient(135deg, #4CAF50, #388E3C); }
+        .project-header.motor { background: linear-gradient(135deg, #FF9800, #F57C00); }
+        .project-header.circuits { background: linear-gradient(135deg, #2196F3, #1976D2); }
+        .project-header.lights { background: linear-gradient(135deg, #FFEB3B, #FBC02D); color: #333; }
+        .project-header.science { background: linear-gradient(135deg, #9C27B0, #7B1FA2); }
+        .project-header.sound { background: linear-gradient(135deg, #E91E63, #C2185B); }
+        .project-header.sensors { background: linear-gradient(135deg, #00BCD4, #0097A7); }
+        .project-header.logic { background: linear-gradient(135deg, #607D8B, #455A64); }
+        .project-header.visual { background: linear-gradient(135deg, #FF5722, #E64A19); }
+        .project-number { position: absolute; top: 10px; right: 15px; font-size: 2rem; font-weight: 800; opacity: 0.3; }
+        .project-header h3 { font-size: 1.3rem; margin-bottom: 5px; }
+        .project-stars { display: flex; gap: 3px; }
+        .project-stars .star { color: #FFD700; font-size: 1.1rem; }
+        .project-stars .star.empty { opacity: 0.3; }
+        .project-body { padding: 20px; }
+        .project-body .category { font-size: 0.85rem; color: var(--primary); font-weight: 700; text-transform: uppercase; margin-bottom: 8px; }
+        .project-body .description { color: #666; font-size: 0.95rem; line-height: 1.5; }
+        .completion-badge {
+            position: absolute; top: -10px; right: -10px; background: var(--success);
+            color: white; width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; box-shadow: 0 4px 12px rgba(76,175,80,0.4);
+        }
+
+        .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        .filter-btn {
+            padding: 10px 20px; border: 2px solid #ddd; background: white; border-radius: 25px;
+            cursor: pointer; font-family: 'Nunito', sans-serif; font-weight: 600; transition: all 0.3s;
+        }
+        .filter-btn:hover, .filter-btn.active { border-color: var(--primary); background: var(--primary); color: white; }
+
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal { background: white; border-radius: 24px; max-width: 800px; width: 100%; max-height: 90vh; overflow-y: auto; animation: modalIn 0.3s ease; }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        .modal-header { padding: 25px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h2 { font-size: 1.5rem; color: var(--primary); }
+        .modal-close { background: none; border: none; font-size: 2rem; cursor: pointer; color: #999; }
+        .modal-close:hover { color: var(--danger); }
+        .modal-body { padding: 25px; }
+
+        /* Circuit Board Styles */
+        .circuit-container {
+            background: white; border-radius: 20px; padding: 20px;
+            box-shadow: var(--card-shadow); margin-bottom: 20px;
+        }
+        .circuit-board {
+            background: #e8e8e8; border-radius: 12px; padding: 10px;
+            position: relative; display: inline-block;
+        }
+        .board-svg { display: block; }
+
+        /* Interactive elements */
+        .interactive-switch { cursor: pointer; }
+        .interactive-switch:hover { filter: brightness(1.1); }
+
+        .play-area {
+            background: #f0f8ff; border-radius: 16px; padding: 20px; margin-top: 20px;
+            border: 2px dashed var(--primary);
+        }
+        .play-area h3 { color: var(--primary); margin-bottom: 15px; text-align: center; }
+        .play-controls { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+        .play-btn {
+            padding: 12px 24px; border-radius: 25px; border: none;
+            font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 1rem;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .play-btn.switch-btn { background: #e0e0e0; color: #333; }
+        .play-btn.switch-btn.on { background: var(--success); color: white; }
+        .play-btn.switch-btn:hover { transform: scale(1.05); }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .back-btn { position: static; transform: none; margin-bottom: 15px; }
+            .menu-card .icon { font-size: 3rem; }
+            .menu-card h2 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div id="welcome-screen" class="screen active">
+        <div class="header">
+            <h1>⚡ Spektro Electronics Lab ⚡</h1>
+            <p class="subtitle">Learn electronics by building cool stuff!</p>
+        </div>
+        <div class="progress-container">
+            <div class="progress-label">
+                <span>Your Progress</span>
+                <span id="progress-text">0 / 16 Projects</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+        </div>
+        <div class="menu-grid">
+            <div class="menu-card parts" onclick="showScreen('components-screen')">
+                <div class="icon">🔧</div>
+                <h2>Meet Your Parts</h2>
+                <p>Discover all the cool components in your kit!</p>
+            </div>
+            <div class="menu-card projects" onclick="showScreen('projects-screen')">
+                <div class="icon">🔨</div>
+                <h2>Build Stuff!</h2>
+                <p>16 awesome projects to build!</p>
+            </div>
+            <div class="menu-card learn" onclick="showScreen('learn-screen')">
+                <div class="icon">⚡</div>
+                <h2>How It Works</h2>
+                <p>Learn the basics of electricity!</p>
+            </div>
+        </div>
+        <div style="max-width: 600px; margin: 40px auto; text-align: center;">
+            <h3 style="margin-bottom: 15px; color: var(--primary);">Your Achievements</h3>
+            <div id="badges-container" style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;"></div>
+        </div>
+    </div>
+
+    <!-- Components Screen -->
+    <div id="components-screen" class="screen">
+        <div class="header">
+            <button class="back-btn" onclick="showScreen('welcome-screen')">← Back</button>
+            <h1>Meet Your Parts</h1>
+            <p class="subtitle">Click on any part to learn more!</p>
+        </div>
+        <div class="component-grid" id="component-grid"></div>
+        <div class="chip-section">
+            <h2>🧠 Special Chips - The Brains!</h2>
+            <div class="chip-grid">
+                <div class="chip-card music" onclick="showChipDetail('u1')">
+                    <div class="chip-header">
+                        <div class="chip-icon u1">U1</div>
+                        <h3>Music Chip 🎵</h3>
+                    </div>
+                    <p class="chip-desc">This tiny chip has a whole song inside!</p>
+                    <span class="learn-more">Learn how it works →</span>
+                </div>
+                <div class="chip-card alarm" onclick="showChipDetail('u2')">
+                    <div class="chip-header">
+                        <div class="chip-icon u2">U2</div>
+                        <h3>Alarm Chip 🚨</h3>
+                    </div>
+                    <p class="chip-desc">Make 5 different alarm sounds!</p>
+                    <span class="learn-more">Learn how it works →</span>
+                </div>
+                <div class="chip-card space" onclick="showChipDetail('u3')">
+                    <div class="chip-header">
+                        <div class="chip-icon u3">U3</div>
+                        <h3>Spacewar Chip 👾</h3>
+                    </div>
+                    <p class="chip-desc">8 different space sounds!</p>
+                    <span class="learn-more">Learn how it works →</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects Screen -->
+    <div id="projects-screen" class="screen">
+        <div class="header">
+            <button class="back-btn" onclick="showScreen('welcome-screen')">← Back</button>
+            <h1>Build Stuff!</h1>
+            <p class="subtitle">Choose a project and start building!</p>
+        </div>
+        <div class="filter-bar">
+            <button class="filter-btn active" onclick="filterProjects('all')">All</button>
+            <button class="filter-btn" onclick="filterProjects('basics')">Basics</button>
+            <button class="filter-btn" onclick="filterProjects('circuits')">Circuits</button>
+            <button class="filter-btn" onclick="filterProjects('sound')">Sound</button>
+            <button class="filter-btn" onclick="filterProjects('logic')">Logic</button>
+        </div>
+        <div class="project-grid" id="project-grid"></div>
+    </div>
+
+    <!-- Learn Screen -->
+    <div id="learn-screen" class="screen">
+        <div class="header">
+            <button class="back-btn" onclick="showScreen('welcome-screen')">← Back</button>
+            <h1>How Electricity Works</h1>
+        </div>
+        <div style="max-width: 800px; margin: 30px auto; padding: 0 20px;">
+            <div class="menu-card" style="margin-bottom: 20px; cursor: default;">
+                <h2>⚡ What is Electricity?</h2>
+                <p style="margin-top: 15px; text-align: left; line-height: 1.8;">
+                    Electricity is like tiny invisible particles called <strong>electrons</strong> moving through wires!
+                    Think of it like water flowing through a pipe.
+                </p>
+            </div>
+            <div class="menu-card" style="margin-bottom: 20px; cursor: default;">
+                <h2>🔋 The Battery</h2>
+                <p style="margin-top: 15px; text-align: left; line-height: 1.8;">
+                    The battery pushes electricity! It has two sides:<br>
+                    <strong>+ (Plus)</strong> - Where electricity wants to go TO<br>
+                    <strong>- (Minus)</strong> - Where electricity comes FROM
+                </p>
+            </div>
+            <div class="menu-card" style="margin-bottom: 20px; cursor: default;">
+                <h2>🔄 The Circuit</h2>
+                <p style="margin-top: 15px; text-align: left; line-height: 1.8;">
+                    A <strong>circuit</strong> is a complete loop. If there's a gap, electricity stops!
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Builder Screen -->
+    <div id="project-builder-screen" class="screen"></div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 id="modal-title">Details</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA ====================
+        const components = [
+            { id: 'conn1', code: '1', name: 'Single Connector', desc: 'Connects one point', icon: '⚫' },
+            { id: 'conn2', code: '2', name: 'Double Connector', desc: 'Has 2 holes', icon: '⚫⚫' },
+            { id: 'conn3', code: '3', name: 'Triple Connector', desc: 'Has 3 holes', icon: '⚫⚫⚫' },
+            { id: 'conn4', code: '4', name: 'Quad Connector', desc: 'Has 4 holes', icon: '➖' },
+            { id: 'conn5', code: '5', name: 'Five Connector', desc: 'Has 5 holes', icon: '➖' },
+            { id: 'conn6', code: '6', name: 'Six Connector', desc: 'Has 6 holes', icon: '➖' },
+            { id: 'board', code: '7', name: 'Base Board', desc: 'Build your circuits here', icon: '📋' },
+            { id: 'propeller', code: '8', name: 'Propeller', desc: 'Spins on the motor', icon: '🌀' },
+            { id: 'sound-sensor', code: 'WC', name: 'Sound Sensor', desc: 'Detects clapping!', icon: '🎤' },
+            { id: 'slide-switch', code: 'S1', name: 'Slide Switch', desc: 'Slide ON or OFF', icon: '🎚️' },
+            { id: 'push-button', code: 'S2', name: 'Push Button', desc: 'Press to turn ON', icon: '🔘' },
+            { id: 'light-sensor', code: 'RP', name: 'Light Sensor', desc: 'Detects light', icon: '👁️' },
+            { id: 'led', code: 'D1', name: 'LED', desc: 'Tiny efficient light', icon: '💡' },
+            { id: 'battery', code: 'B1B', name: 'Battery Holder', desc: 'Powers everything', icon: '🔋' },
+            { id: 'speaker', code: 'SP', name: 'Speaker', desc: 'Makes sounds!', icon: '🔊' },
+            { id: 'motor', code: 'M1', name: 'Motor', desc: 'Spins fast!', icon: '⚙️' },
+            { id: 'lamp', code: 'L1', name: 'Light Bulb', desc: 'Glows when on', icon: '💡' },
+            { id: 'resistor', code: 'R1', name: 'Resistor', desc: '100 Ohm', icon: '〰️' },
+            { id: 'wire', code: '-', name: 'Jumper Wire', desc: 'Connects points', icon: '➰' }
+        ];
+
+        const projects = [
+            { id: 1, name: 'Power Circuit', difficulty: 1, category: 'basics', desc: 'Your first circuit! Make a light turn on.' },
+            { id: 2, name: 'Helicopter', difficulty: 1, category: 'motor', desc: 'Make a propeller spin!' },
+            { id: 3, name: 'Series Circuit', difficulty: 2, category: 'circuits', desc: 'Connect parts in a row.' },
+            { id: 4, name: 'Parallel Circuit', difficulty: 2, category: 'circuits', desc: 'Connect parts side by side!' },
+            { id: 5, name: 'LED Light', difficulty: 1, category: 'lights', desc: 'Learn about LEDs!' },
+            { id: 6, name: 'Conductivity Tester', difficulty: 2, category: 'science', desc: 'Test what conducts electricity!' },
+            { id: 7, name: 'Music Player', difficulty: 2, category: 'sound', desc: 'Play music with U1!' },
+            { id: 8, name: 'Space Sounds', difficulty: 2, category: 'sound', desc: 'Space noises with U3!' },
+            { id: 9, name: 'Light Reflection', difficulty: 3, category: 'sensors', desc: 'Use light sensors!' },
+            { id: 10, name: 'OR Gate', difficulty: 2, category: 'logic', desc: 'This OR that!' },
+            { id: 11, name: 'AND Gate', difficulty: 2, category: 'logic', desc: 'This AND that!' },
+            { id: 12, name: 'NAND Gate', difficulty: 3, category: 'logic', desc: 'NOT AND!' },
+            { id: 13, name: 'NOR Gate', difficulty: 3, category: 'logic', desc: 'NOT OR!' },
+            { id: 14, name: 'Alarm Siren', difficulty: 2, category: 'sound', desc: '5 alarm sounds with U2!' },
+            { id: 15, name: 'Mixed Sound FX', difficulty: 3, category: 'sound', desc: 'Combine chips!' },
+            { id: 16, name: 'Optical Illusions', difficulty: 2, category: 'visual', desc: 'Spinning visual tricks!' }
+        ];
+
+        const badges = [
+            { id: 'first-spark', name: 'First Spark', icon: '⚡', check: (c) => c.length >= 1 },
+            { id: 'light-master', name: 'Light Master', icon: '💡', check: (c) => [1, 5].every(id => c.includes(id)) },
+            { id: 'sound-wizard', name: 'Sound Wizard', icon: '🔊', check: (c) => [7, 8, 14, 15].every(id => c.includes(id)) },
+            { id: 'logic-genius', name: 'Logic Genius', icon: '🧠', check: (c) => [10, 11, 12, 13].every(id => c.includes(id)) },
+            { id: 'spektro-expert', name: 'Spektro Expert', icon: '🏆', check: (c) => c.length === 16 }
+        ];
+
+        // Circuit definitions with EXACT wiring paths from photos
+        const circuits = {
+            // ===== PROJECT 1: STROOMCIRCUIT (Power Circuit) - IMG_3502 =====
+            // Your very first circuit! Based on book layout.
+            1: {
+                name: 'Power Circuit',
+                intro: 'Build your FIRST circuit and make a light turn on! This is where your electronics adventure begins! 💡',
+                learns: [
+                    'Electricity needs a complete LOOP (circle) to flow - like a race track!',
+                    'A switch is like a gate - open = no flow, closed = electricity zooms through!',
+                    'The battery PUSHES electricity, the light bulb USES it'
+                ],
+                funFact: '⚡ Fun Fact: Lightning is electricity! A single lightning bolt has enough energy to toast 100,000 slices of bread!',
+                parts: ['B1B', 'S1', 'L1', '3', '3', '2'],
+                wires: [
+                    // Based on IMG_3502: Battery bottom-center, switch on left, lamp on right
+                    // From battery + (E8) going up-left
+                    { from: [5, 8], to: [5, 7] },
+                    { from: [5, 7], to: [4, 7] },
+                    { from: [4, 7], to: [3, 7] },
+                    // Up to switch position
+                    { from: [3, 7], to: [3, 6] },
+                    { from: [3, 6], to: [3, 5] },
+                    // Through switch S1 (vertical)
+                    { from: [3, 5], to: [3, 4] },
+                    // Right to lamp
+                    { from: [3, 4], to: [4, 4] },
+                    { from: [4, 4], to: [5, 4] },
+                    { from: [5, 4], to: [6, 4] },
+                    // Down through lamp
+                    { from: [6, 4], to: [6, 5] },
+                    // Back to battery -
+                    { from: [6, 5], to: [6, 6] },
+                    { from: [6, 6], to: [6, 7] },
+                    { from: [6, 7], to: [6, 8] },
+                ],
+                components: [
+                    { type: 'battery', x: 5.5, y: 8.5, label: 'B1B' },
+                    { type: 'switch', x: 3, y: 4.5, label: 'S1', interactive: true, vertical: true },
+                    { type: 'lamp', x: 6, y: 4.5, label: 'L1', reactsTo: 'switch' }
+                ],
+                steps: [
+                    { text: 'Place the battery holder (B1B) at the bottom. The battery is like a pump - it pushes electricity! Look for + and - symbols.', showWires: [], showComponents: ['battery'] },
+                    { text: 'Connect wires from the + side going UP and to the LEFT. Electricity will flow through these wires like water through pipes!', showWires: [0,1,2,3,4], showComponents: ['battery'] },
+                    { text: 'Place the slide switch (S1). This is your ON/OFF control! When OFF, there is a gap and electricity cannot cross.', showWires: [0,1,2,3,4,5], showComponents: ['battery', 'switch'] },
+                    { text: 'Add connectors going RIGHT towards where the lamp will be. We are building the path for electricity!', showWires: [0,1,2,3,4,5,6,7,8], showComponents: ['battery', 'switch'] },
+                    { text: 'Place the light bulb (L1). The electricity will make the wire inside GLOW and create light!', showWires: [0,1,2,3,4,5,6,7,8,9], showComponents: ['battery', 'switch', 'lamp'] },
+                    { text: 'COMPLETE THE LOOP back to battery -. Now slide S1 to ON - you made light! ✨', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12], showComponents: ['battery', 'switch', 'lamp'], final: true }
+                ],
+                quiz: [
+                    { q: 'What does the switch do?', options: ['Stores electricity', 'Controls when electricity flows (like a gate!)', 'Makes light brighter'], answer: 1 },
+                    { q: 'When electricity can flow in a complete loop, it is called a...', options: ['Open circuit (broken loop)', 'Closed circuit (complete loop)', 'Half circuit'], answer: 1 }
+                ]
+            },
+
+            // ===== PROJECT 2: HELIKOPTER (Helicopter) - IMG_3503 =====
+            // Make the motor spin! Based on book layout.
+            2: {
+                name: 'Helicopter',
+                intro: 'Make a propeller spin like a real helicopter! WHOOOOSH! 🚁',
+                learns: [
+                    'Motors turn electricity into SPINNING motion!',
+                    'NEVER touch a spinning propeller - it can hurt you!',
+                    'Push buttons only work while you hold them down'
+                ],
+                funFact: '🚁 Fun Fact: Real helicopter blades spin about 500 times per second! That is way too fast to see!',
+                parts: ['B1B', 'S2', 'M1', '8', '3', '2'],
+                wires: [
+                    // Based on IMG_3503: Battery bottom, motor top-center, button on side
+                    // From battery + up to motor
+                    { from: [5, 8], to: [5, 7] },
+                    { from: [5, 7], to: [5, 6] },
+                    { from: [5, 6], to: [5, 5] },
+                    { from: [5, 5], to: [5, 4] },
+                    // Motor position - through motor
+                    { from: [5, 4], to: [5, 3] },
+                    // Right side going down
+                    { from: [5, 3], to: [6, 3] },
+                    { from: [6, 3], to: [7, 3] },
+                    { from: [7, 3], to: [7, 4] },
+                    { from: [7, 4], to: [7, 5] },
+                    // Through push button
+                    { from: [7, 5], to: [7, 6] },
+                    // Back to battery
+                    { from: [7, 6], to: [7, 7] },
+                    { from: [7, 7], to: [6, 7] },
+                    { from: [6, 7], to: [6, 8] },
+                ],
+                components: [
+                    { type: 'battery', x: 5.5, y: 8.5, label: 'B1B' },
+                    { type: 'motor', x: 5, y: 3.5, label: 'M1', reactsTo: 'button', hasPropeller: true },
+                    { type: 'button', x: 7, y: 5.5, label: 'S2', interactive: true }
+                ],
+                steps: [
+                    { text: 'Place the battery holder at the bottom of the board.', showWires: [], showComponents: ['battery'] },
+                    { text: 'Connect wires going up from the + side to the motor position.', showWires: [0,1,2,3], showComponents: ['battery'] },
+                    { text: 'Place the motor (M1). Make sure + connects to battery +!', showWires: [0,1,2,3,4], showComponents: ['battery', 'motor'] },
+                    { text: 'Add wires going right and down from the motor.', showWires: [0,1,2,3,4,5,6,7,8], showComponents: ['battery', 'motor'] },
+                    { text: 'Place the push button (S2) in the circuit.', showWires: [0,1,2,3,4,5,6,7,8,9], showComponents: ['battery', 'motor', 'button'] },
+                    { text: 'Complete the circuit. Put propeller on motor. Press and hold S2!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12], showComponents: ['battery', 'motor', 'button'], final: true }
+                ],
+                quiz: [
+                    { q: 'What does the motor do?', options: ['Makes light', 'Converts electricity to spinning motion', 'Makes sound'], answer: 1 },
+                    { q: 'Why should you never touch a spinning propeller?', options: ['It is hot', 'It can hurt you', 'It will break'], answer: 1 }
+                ]
+            },
+
+            // ===== PROJECT 3: SERIESCHAKELINGEN (Series Circuit) - IMG_3504 =====
+            // Parts in a ROW share power - like sharing pizza!
+            3: {
+                name: 'Series Circuit',
+                intro: 'Connect a motor AND lamp in a ROW - watch them share the electricity! 🍕',
+                learns: [
+                    'Series = parts in a ROW, one after another (like train cars!)',
+                    'Parts SHARE the power - each gets less than when alone',
+                    'If one part breaks, the WHOLE circuit stops!'
+                ],
+                funFact: '🍕 Fun Fact: Series circuits are like sharing a pizza - if 2 people share, each gets half. If 4 people share, each gets a quarter! Same with electricity!',
+                parts: ['B1B', 'S1', 'L1', 'M1', '8', '3', '3', '2'],
+                wires: [
+                    // From battery + (right side, around E8) going up
+                    { from: [5, 8], to: [5, 7] },
+                    { from: [5, 7], to: [5, 6] },
+                    { from: [5, 6], to: [5, 5] },
+                    // Left to switch S1 position
+                    { from: [5, 5], to: [4, 5] },
+                    { from: [4, 5], to: [3, 5] },
+                    // Through switch S1 (vertical at column C)
+                    { from: [3, 5], to: [3, 4] },
+                    { from: [3, 4], to: [3, 3] },
+                    // Right towards motor M1
+                    { from: [3, 3], to: [4, 3] },
+                    { from: [4, 3], to: [5, 3] },
+                    // Motor M1 position (around E-F, row 3-4)
+                    { from: [5, 3], to: [6, 3] },
+                    { from: [6, 3], to: [6, 4] },
+                    // Continue to lamp L1 (in series)
+                    { from: [6, 4], to: [7, 4] },
+                    { from: [7, 4], to: [8, 4] },
+                    // Lamp L1 position
+                    { from: [8, 4], to: [8, 5] },
+                    // Back down to battery -
+                    { from: [8, 5], to: [8, 6] },
+                    { from: [8, 6], to: [8, 7] },
+                    { from: [8, 7], to: [7, 7] },
+                    { from: [7, 7], to: [6, 7] },
+                    { from: [6, 7], to: [6, 8] },
+                ],
+                components: [
+                    { type: 'battery', x: 5.5, y: 8.5, label: 'B1B' },
+                    { type: 'switch', x: 3, y: 4, label: 'S1', interactive: true, vertical: true },
+                    { type: 'motor', x: 6, y: 3.5, label: 'M1', reactsTo: 'switch', hasPropeller: true },
+                    { type: 'lamp', x: 8, y: 4.5, label: 'L1', reactsTo: 'switch' }
+                ],
+                steps: [
+                    { text: 'Place the battery holder on the board.', showWires: [], showComponents: ['battery'] },
+                    { text: 'Add wires going up from battery + side.', showWires: [0,1,2], showComponents: ['battery'] },
+                    { text: 'Connect wires going left to the switch position.', showWires: [0,1,2,3,4], showComponents: ['battery'] },
+                    { text: 'Place the slide switch (S1) vertically.', showWires: [0,1,2,3,4,5,6], showComponents: ['battery', 'switch'] },
+                    { text: 'Add wires going right to the motor position.', showWires: [0,1,2,3,4,5,6,7,8,9], showComponents: ['battery', 'switch'] },
+                    { text: 'Place the motor (M1) with propeller. It is IN SERIES!', showWires: [0,1,2,3,4,5,6,7,8,9,10], showComponents: ['battery', 'switch', 'motor'] },
+                    { text: 'Continue the wire to the lamp - also IN SERIES!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13], showComponents: ['battery', 'switch', 'motor'] },
+                    { text: 'Place the lamp (L1). Notice: motor and lamp are in a ROW!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14], showComponents: ['battery', 'switch', 'motor', 'lamp'] },
+                    { text: 'Complete the circuit. Turn on S1 - lamp is dimmer because they SHARE power!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18], showComponents: ['battery', 'switch', 'motor', 'lamp'], final: true }
+                ],
+                quiz: [
+                    { q: 'In a series circuit, parts are connected...', options: ['Side by side', 'One after another in a row', 'Not connected'], answer: 1 },
+                    { q: 'Why is the lamp dimmer with the motor?', options: ['Battery is weak', 'They share the electricity', 'Lamp is broken'], answer: 1 }
+                ]
+            },
+
+            // ===== PROJECT 4: PARALLELSCHAKELINGEN (Parallel Circuit) - IMG_3506 =====
+            // Parts SIDE BY SIDE - each gets full power like having your own lane!
+            4: {
+                name: 'Parallel Circuit',
+                intro: 'Connect motor AND lamp SIDE BY SIDE - each gets FULL power! Much brighter! 🏊',
+                learns: [
+                    'Parallel = parts SIDE BY SIDE on separate paths',
+                    'Each part gets FULL power - no sharing needed!',
+                    'Your house uses parallel circuits - that is why turning off your lamp does not turn off the TV!'
+                ],
+                funFact: '🏊 Fun Fact: Parallel circuits are like swimming lanes - everyone gets their own full lane! In series, everyone shares one lane and bumps into each other.',
+                parts: ['B1B', 'S1', 'L1', 'M1', '8', '4', '3', '2'],
+                wires: [
+                    // From battery + (around D-E, row 8) going up-left
+                    { from: [4, 8], to: [4, 7] },
+                    { from: [4, 7], to: [3, 7] },
+                    { from: [3, 7], to: [3, 6] },
+                    // Split point at C6 - one path goes up to motor
+                    { from: [3, 6], to: [3, 5] },
+                    { from: [3, 5], to: [3, 4] },
+                    { from: [3, 4], to: [3, 3] },
+                    // Motor M1 path (top branch) going right
+                    { from: [3, 3], to: [4, 3] },
+                    { from: [4, 3], to: [5, 3] },
+                    // Through motor position
+                    { from: [5, 3], to: [6, 3] },
+                    { from: [6, 3], to: [7, 3] },
+                    // Motor branch goes down to join point
+                    { from: [7, 3], to: [7, 4] },
+                    { from: [7, 4], to: [7, 5] },
+                    // Lamp L1 path (bottom branch parallel) from split point
+                    { from: [3, 6], to: [4, 6] },
+                    { from: [4, 6], to: [5, 6] },
+                    { from: [5, 6], to: [6, 6] },
+                    // Lamp position
+                    { from: [6, 6], to: [7, 6] },
+                    // Join point where both branches meet
+                    { from: [7, 5], to: [7, 6] },
+                    // Continue down through switch S1
+                    { from: [7, 6], to: [7, 7] },
+                    // Switch position
+                    { from: [7, 7], to: [7, 8] },
+                    // Back to battery -
+                    { from: [7, 8], to: [6, 8] },
+                    { from: [6, 8], to: [5, 8] },
+                ],
+                components: [
+                    { type: 'battery', x: 4.5, y: 8.5, label: 'B1B' },
+                    { type: 'switch', x: 7, y: 7.5, label: 'S1', interactive: true },
+                    { type: 'motor', x: 5.5, y: 3, label: 'M1', reactsTo: 'switch', hasPropeller: true },
+                    { type: 'lamp', x: 6.5, y: 6, label: 'L1', reactsTo: 'switch' }
+                ],
+                steps: [
+                    { text: 'Place the battery holder on the board.', showWires: [], showComponents: ['battery'] },
+                    { text: 'Add wires going up and left from battery +.', showWires: [0,1,2], showComponents: ['battery'] },
+                    { text: 'Create a SPLIT - two paths going different directions!', showWires: [0,1,2,3,4,5,12,13,14], showComponents: ['battery'] },
+                    { text: 'Add wires on the TOP path for the motor.', showWires: [0,1,2,3,4,5,6,7,8,9,12,13,14], showComponents: ['battery'] },
+                    { text: 'Place the motor (M1) on the TOP path with propeller.', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14], showComponents: ['battery', 'motor'] },
+                    { text: 'Place the lamp (L1) on the BOTTOM path - this is PARALLEL!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], showComponents: ['battery', 'motor', 'lamp'] },
+                    { text: 'Join both paths back together at the right side.', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17], showComponents: ['battery', 'motor', 'lamp'] },
+                    { text: 'Add switch S1 and complete circuit. Each part gets FULL power!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20], showComponents: ['battery', 'motor', 'lamp', 'switch'], final: true }
+                ],
+                quiz: [
+                    { q: 'In a parallel circuit, parts are connected...', options: ['One after another', 'Side by side on separate paths', 'In a circle'], answer: 1 },
+                    { q: 'Why is the lamp brighter in parallel than series?', options: ['Bigger battery', 'Each part gets full power', 'Magic'], answer: 1 }
+                ]
+            },
+
+            // ===== PROJECT 5: LED - IMG_3507 =====
+            // LEDs are special - they only work ONE WAY!
+            5: {
+                name: 'LED Light',
+                intro: 'LEDs only work ONE WAY - direction matters! It is like a one-way street! 🚦',
+                learns: [
+                    'LED = Light Emitting Diode (a fancy light!)',
+                    'LEDs have a + leg (longer) and - leg (shorter) - put them the RIGHT way!',
+                    'LEDs use much LESS electricity than regular bulbs and last for YEARS!'
+                ],
+                funFact: '💡 Fun Fact: LED lights use 90% less electricity than old bulbs! Phone screens, TVs, and traffic lights all use LEDs now. They can last 25 years!',
+                parts: ['B1B', 'S1', 'D1', 'L1', '3', '2'],
+                wires: [
+                    // From battery + (around E-F row 7) going up
+                    { from: [6, 7], to: [6, 6] },
+                    { from: [6, 6], to: [6, 5] },
+                    // Left to switch S1
+                    { from: [6, 5], to: [5, 5] },
+                    { from: [5, 5], to: [4, 5] },
+                    // Through switch S1 (vertical)
+                    { from: [4, 5], to: [4, 4] },
+                    { from: [4, 4], to: [4, 3] },
+                    // Right towards LED D1
+                    { from: [4, 3], to: [5, 3] },
+                    // LED D1 position (vertical, around E-F row 3-4)
+                    { from: [5, 3], to: [5, 4] },
+                    // Continue right to lamp L1
+                    { from: [5, 4], to: [6, 4] },
+                    { from: [6, 4], to: [7, 4] },
+                    // Lamp L1 position
+                    { from: [7, 4], to: [7, 5] },
+                    // Back down to battery -
+                    { from: [7, 5], to: [7, 6] },
+                    { from: [7, 6], to: [7, 7] },
+                ],
+                components: [
+                    { type: 'battery', x: 6.5, y: 7.5, label: 'B1B' },
+                    { type: 'switch', x: 4, y: 4, label: 'S1', interactive: true, vertical: true },
+                    { type: 'led', x: 5, y: 3.5, label: 'D1', reactsTo: 'switch' },
+                    { type: 'lamp', x: 7, y: 4.5, label: 'L1', reactsTo: 'switch' }
+                ],
+                steps: [
+                    { text: 'Place the battery holder on the board.', showWires: [], showComponents: ['battery'] },
+                    { text: 'Add wires from battery + going up.', showWires: [0,1], showComponents: ['battery'] },
+                    { text: 'Add wires going left to switch position.', showWires: [0,1,2,3], showComponents: ['battery'] },
+                    { text: 'Place the slide switch (S1) vertically.', showWires: [0,1,2,3,4,5], showComponents: ['battery', 'switch'] },
+                    { text: 'Add wire going right towards the LED.', showWires: [0,1,2,3,4,5,6], showComponents: ['battery', 'switch'] },
+                    { text: 'Place the LED (D1). The + side (longer leg) connects to battery +!', showWires: [0,1,2,3,4,5,6,7], showComponents: ['battery', 'switch', 'led'] },
+                    { text: 'Add wires to the lamp position.', showWires: [0,1,2,3,4,5,6,7,8,9], showComponents: ['battery', 'switch', 'led'] },
+                    { text: 'Place the lamp (L1) in series with LED.', showWires: [0,1,2,3,4,5,6,7,8,9,10], showComponents: ['battery', 'switch', 'led', 'lamp'] },
+                    { text: 'Complete circuit. Turn on S1 - both LED and lamp light up!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12], showComponents: ['battery', 'switch', 'led', 'lamp'], final: true }
+                ],
+                quiz: [
+                    { q: 'What does LED stand for?', options: ['Light Electric Device', 'Light Emitting Diode', 'Long Energy Display'], answer: 1 },
+                    { q: 'Why does LED direction matter?', options: ['It looks better', 'Current only flows one way through it', 'It does not matter'], answer: 1 }
+                ]
+            },
+
+            // ===== PROJECT 6: GELEIDINGSDETECTIE (Conductivity) - IMG_3508 =====
+            // Become a scientist! Test what conducts electricity!
+            6: {
+                name: 'Conductivity Tester',
+                intro: 'Become a scientist! Test what lets electricity flow through it! 🔬',
+                learns: [
+                    'CONDUCTORS let electricity flow through (like metal!)',
+                    'INSULATORS BLOCK electricity (like plastic, rubber, wood)',
+                    'That is why wires are metal inside with plastic coating!'
+                ],
+                funFact: '🔬 Fun Fact: Water conducts electricity - that is why you should NEVER use electrical things near water! But pure water does not conduct - it is the salt and minerals in it that do!',
+                parts: ['B1B', 'L1', '3', '2', 'wire', 'wire'],
+                wires: [
+                    // From battery + (around D-E row 7) going left and up
+                    { from: [4, 7], to: [3, 7] },
+                    { from: [3, 7], to: [3, 6] },
+                    { from: [3, 6], to: [3, 5] },
+                    // Up to lamp area
+                    { from: [3, 5], to: [3, 4] },
+                    { from: [3, 4], to: [3, 3] },
+                    // Right through lamp L1
+                    { from: [3, 3], to: [4, 3] },
+                    { from: [4, 3], to: [5, 3] },
+                    // Lamp position
+                    { from: [5, 3], to: [6, 3] },
+                    // Continue to test probe X (wire with clip)
+                    { from: [6, 3], to: [7, 3] },
+                    { from: [7, 3], to: [8, 3] },
+                    // GAP HERE for testing materials
+                    // Test probe Y back path - separate wire
+                    { from: [8, 5], to: [7, 5] },
+                    { from: [7, 5], to: [6, 5] },
+                    { from: [6, 5], to: [5, 5] },
+                    { from: [5, 5], to: [5, 6] },
+                    { from: [5, 6], to: [5, 7] },
+                ],
+                components: [
+                    { type: 'battery', x: 4.5, y: 7.5, label: 'B1B' },
+                    { type: 'lamp', x: 5.5, y: 3, label: 'L1', reactsTo: 'test' },
+                    { type: 'probe', x: 8, y: 3.5, label: 'X' },
+                    { type: 'probe', x: 8, y: 4.5, label: 'Y' }
+                ],
+                steps: [
+                    { text: 'Place the battery holder on the board.', showWires: [], showComponents: ['battery'] },
+                    { text: 'Add wires from battery + going left and up.', showWires: [0,1,2,3,4], showComponents: ['battery'] },
+                    { text: 'Continue wires to the right for the lamp.', showWires: [0,1,2,3,4,5,6,7], showComponents: ['battery'] },
+                    { text: 'Place the lamp (L1) - it will show when something conducts!', showWires: [0,1,2,3,4,5,6,7], showComponents: ['battery', 'lamp'] },
+                    { text: 'Add wire going right to test point X. Attach a wire with clip!', showWires: [0,1,2,3,4,5,6,7,8,9], showComponents: ['battery', 'lamp', 'probe'] },
+                    { text: 'Add the second test wire from point Y back to battery -.', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14], showComponents: ['battery', 'lamp', 'probe'] },
+                    { text: 'Touch X and Y clips to a metal spoon - lamp lights up! It CONDUCTS!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14], showComponents: ['battery', 'lamp', 'probe'], final: true }
+                ],
+                quiz: [
+                    { q: 'A material that lets electricity flow is called a...', options: ['Insulator', 'Conductor', 'Resistor'], answer: 1 },
+                    { q: 'Which conducts electricity?', options: ['Rubber band', 'Metal spoon', 'Plastic ruler'], answer: 1 }
+                ]
+            },
+
+            // ===== PROJECT 7: MUZIEKCIRCUIT (Music) - IMG_3509 =====
+            // Based on book: Battery at bottom, U1 chip center-top, S1 left side, R1+SP right side
+            7: {
+                name: 'Music Player',
+                intro: 'Play music with the U1 chip! This tiny chip has a whole song stored inside it!',
+                learns: [
+                    'The U1 chip has music stored inside - like a tiny music box!',
+                    'Pin connections: c=power+, a=power-, e=speaker output',
+                    'Speakers vibrate to make sound waves we can hear'
+                ],
+                funFact: '🎵 Fun Fact: The music chip is smaller than your fingernail but contains thousands of tiny electronic parts!',
+                parts: ['B1B', 'U1', 'SP', 'R1', 'S1', '3', '3', '2'],
+                wires: [
+                    // Based on IMG_3509: Battery bottom-center, wires go up to U1
+                    // Battery + (pin c of U1) connection - going up from battery
+                    { from: [5, 8], to: [5, 7] },
+                    { from: [5, 7], to: [5, 6] },
+                    { from: [5, 6], to: [5, 5] },
+                    // U1 chip at position around E4-F4, pin c connects here
+                    { from: [5, 5], to: [5, 4] },
+
+                    // S1 slide switch path (connects to pin d for continuous play)
+                    // From battery + going left to switch
+                    { from: [5, 6], to: [4, 6] },
+                    { from: [4, 6], to: [3, 6] },
+                    // Switch S1 vertical position
+                    { from: [3, 6], to: [3, 5] },
+                    { from: [3, 5], to: [3, 4] },
+                    // From switch to U1 pin d (top right of chip)
+                    { from: [3, 4], to: [4, 4] },
+                    { from: [4, 4], to: [5, 4] },
+
+                    // Speaker output path from U1 pin e through R1 to speaker
+                    // R1 resistor connection (controls volume)
+                    { from: [6, 4], to: [7, 4] },
+                    // Resistor R1 position
+                    { from: [7, 4], to: [8, 4] },
+                    // Speaker SP connection
+                    { from: [8, 4], to: [8, 5] },
+                    { from: [8, 5], to: [8, 6] },
+
+                    // Return path to battery - (pin a of U1)
+                    { from: [8, 6], to: [8, 7] },
+                    { from: [8, 7], to: [7, 7] },
+                    { from: [7, 7], to: [6, 7] },
+                    { from: [6, 7], to: [6, 8] },
+                ],
+                components: [
+                    { type: 'battery', x: 5.5, y: 8.5, label: 'B1B' },
+                    { type: 'u1', x: 5.5, y: 4, label: 'U1' },
+                    { type: 'switch', x: 3, y: 5, label: 'S1', interactive: true, vertical: true },
+                    { type: 'resistor', x: 7.5, y: 4, label: 'R1' },
+                    { type: 'speaker', x: 8, y: 5.5, label: 'SP', reactsTo: 'switch' }
+                ],
+                steps: [
+                    { text: 'Place the battery holder at the bottom of the board. The battery is like the heart - it pumps electricity!', showWires: [], showComponents: ['battery'] },
+                    { text: 'Connect wires going UP from the battery + side. Electricity will flow through these!', showWires: [0,1,2,3], showComponents: ['battery'] },
+                    { text: 'Add wires going LEFT for the slide switch. The switch is like a gate that opens and closes.', showWires: [0,1,2,3,4,5], showComponents: ['battery'] },
+                    { text: 'Place the slide switch S1. When ON, it connects to pin D on U1 for continuous music!', showWires: [0,1,2,3,4,5,6,7,8,9], showComponents: ['battery', 'switch'] },
+                    { text: 'Place the U1 MUSIC chip (the red chip). Look at the pins: b,d on top and a,c,e on bottom!', showWires: [0,1,2,3,4,5,6,7,8,9], showComponents: ['battery', 'switch', 'u1'] },
+                    { text: 'Add the resistor R1 connected to pin E (speaker output). The resistor controls how loud the music is!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11], showComponents: ['battery', 'switch', 'u1', 'resistor'] },
+                    { text: 'Add the speaker SP. The speaker turns electricity into sound waves you can hear!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13], showComponents: ['battery', 'switch', 'u1', 'resistor', 'speaker'] },
+                    { text: 'Complete the circuit back to battery -. Now slide S1 to ON and hear the music! 🎵', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17], showComponents: ['battery', 'switch', 'u1', 'resistor', 'speaker'], final: true }
+                ],
+                quiz: [
+                    { q: 'What is stored inside the U1 chip?', options: ['Electricity', 'A song/music', 'Light'], answer: 1 },
+                    { q: 'Which pin (e) sends sound to the speaker?', options: ['Pin A (battery -)', 'Pin C (battery +)', 'Pin E (speaker output)'], answer: 2 }
+                ]
+            },
+
+            // ===== PROJECT 8: SPACE GELUIDEN (Space Sounds) - IMG_3511 =====
+            // Based on book: U3 blue chip, S1 left, S2 for input combinations, SP right
+            8: {
+                name: 'Space Sounds',
+                intro: 'Make 8 different space sounds with the U3 chip! Pew pew! 🚀',
+                learns: [
+                    'The U3 chip can make 8 different sounds like lasers and explosions!',
+                    'Combining inputs B and D creates different sound effects',
+                    'Digital chips use electricity to create sounds'
+                ],
+                funFact: '👾 Fun Fact: Real video games use chips like this to make sound effects! The first arcade games in the 1970s used simple sound chips.',
+                parts: ['B1B', 'U3', 'SP', 'S1', 'S2', '3', '3', '2'],
+                wires: [
+                    // Based on IMG_3511: Battery bottom, U3 center, switches and speaker around it
+                    // Battery + to U3 pin c (power +)
+                    { from: [5, 8], to: [5, 7] },
+                    { from: [5, 7], to: [5, 6] },
+                    { from: [5, 6], to: [5, 5] },
+                    { from: [5, 5], to: [5, 4] },
+
+                    // S1 slide switch branch - connects to pin b (input 1)
+                    { from: [5, 5], to: [4, 5] },
+                    { from: [4, 5], to: [3, 5] },
+                    // S1 vertical switch
+                    { from: [3, 5], to: [3, 4] },
+                    { from: [3, 4], to: [3, 3] },
+                    // From S1 to U3 pin b (top-left)
+                    { from: [3, 3], to: [4, 3] },
+                    { from: [4, 3], to: [5, 3] },
+
+                    // S2 push button branch - connects to pin d (input 2)
+                    { from: [5, 5], to: [6, 5] },
+                    { from: [6, 5], to: [7, 5] },
+                    // S2 button position
+                    { from: [7, 5], to: [7, 4] },
+                    { from: [7, 4], to: [7, 3] },
+                    // From S2 to U3 pin d (top-right)
+                    { from: [7, 3], to: [6, 3] },
+
+                    // Speaker output from U3 pin a (bottom-left)
+                    { from: [4, 4], to: [3, 4] },
+                    { from: [3, 4], to: [2, 4] },
+                    { from: [2, 4], to: [2, 5] },
+                    { from: [2, 5], to: [2, 6] },
+
+                    // Return path from speaker to battery - (through pin e)
+                    { from: [6, 4], to: [7, 4] },
+                    { from: [7, 4], to: [8, 4] },
+                    { from: [8, 4], to: [8, 5] },
+                    { from: [8, 5], to: [8, 6] },
+                    { from: [8, 6], to: [8, 7] },
+                    { from: [8, 7], to: [7, 7] },
+                    { from: [7, 7], to: [6, 7] },
+                    { from: [6, 7], to: [6, 8] },
+                ],
+                components: [
+                    { type: 'battery', x: 5.5, y: 8.5, label: 'B1B' },
+                    { type: 'u3', x: 5.5, y: 4, label: 'U3' },
+                    { type: 'switch', x: 3, y: 4, label: 'S1', interactive: true, vertical: true },
+                    { type: 'button', x: 7, y: 4, label: 'S2', interactive: true },
+                    { type: 'speaker', x: 2, y: 5.5, label: 'SP', reactsTo: 'or' }
+                ],
+                steps: [
+                    { text: 'Place the battery holder at the bottom. It gives power to make sounds!', showWires: [], showComponents: ['battery'] },
+                    { text: 'Connect wires going UP to where the U3 chip will be (pin c = power +).', showWires: [0,1,2,3], showComponents: ['battery'] },
+                    { text: 'Add wires going LEFT for slide switch S1 (this connects to pin B - input 1).', showWires: [0,1,2,3,4,5,6,7,8,9], showComponents: ['battery'] },
+                    { text: 'Place the slide switch S1. This is INPUT 1 for making different sounds!', showWires: [0,1,2,3,4,5,6,7,8,9], showComponents: ['battery', 'switch'] },
+                    { text: 'Add wires going RIGHT for push button S2 (this connects to pin D - input 2).', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], showComponents: ['battery', 'switch'] },
+                    { text: 'Place the push button S2. This is INPUT 2!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], showComponents: ['battery', 'switch', 'button'] },
+                    { text: 'Place the U3 SPACEWAR chip (the BLUE chip). Look for pins a,b,c,d,e!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], showComponents: ['battery', 'switch', 'button', 'u3'] },
+                    { text: 'Connect the speaker to pin A (speaker output on bottom-left).', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19], showComponents: ['battery', 'switch', 'button', 'u3', 'speaker'] },
+                    { text: 'Complete the circuit back to battery -. Now try the combos: S1 off+S2 off, S1 on+S2 off, S1 off+S2 pressed, S1 on+S2 pressed = 4 sounds! Try pressing S2 multiple times for even more! 🚀', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27], showComponents: ['battery', 'switch', 'button', 'u3', 'speaker'], final: true }
+                ],
+                quiz: [
+                    { q: 'How many different sounds can U3 make?', options: ['4 sounds', '6 sounds', '8 sounds'], answer: 2 },
+                    { q: 'What do pins B and D do?', options: ['Power the chip', 'Control which sound plays', 'Connect to speaker'], answer: 1 }
+                ]
+            },
+
+            // ===== PROJECT 9: REFLECTIE (Light Sensor) - IMG_3512 =====
+            // Use a light sensor and mirror! Works like automatic night lights!
+            9: {
+                name: 'Light Reflection',
+                intro: 'Use a light sensor and mirror! Cover the sensor or shine light on it! 🪞',
+                learns: [
+                    'Light sensors (RP) detect brightness and darkness',
+                    'When covered (dark), MORE electricity flows through!',
+                    'Automatic lights and phone screens use light sensors!'
+                ],
+                funFact: '🪞 Fun Fact: Your phone screen gets brighter in sunlight and dimmer at night - it uses a light sensor just like this one! Streetlights also turn on automatically when it gets dark using the same technology!',
+                parts: ['B1B', 'RP', 'L1', 'U1', 'SP', 'S1', '3', '2'],
+                wires: [
+                    // From battery + (around C-D row 8) going up
+                    { from: [4, 8], to: [4, 7] },
+                    { from: [4, 7], to: [4, 6] },
+                    { from: [4, 6], to: [4, 5] },
+                    // Left to light sensor RP position
+                    { from: [4, 5], to: [3, 5] },
+                    { from: [3, 5], to: [3, 4] },
+                    // Light sensor RP (vertical orientation)
+                    { from: [3, 4], to: [3, 3] },
+                    // Right from light sensor to switch S1
+                    { from: [3, 3], to: [4, 3] },
+                    { from: [4, 3], to: [5, 3] },
+                    // Switch S1 position
+                    { from: [5, 3], to: [5, 4] },
+                    // Continue to lamp L1
+                    { from: [5, 4], to: [6, 4] },
+                    { from: [6, 4], to: [7, 4] },
+                    // Lamp L1 position
+                    { from: [7, 4], to: [7, 5] },
+                    // Parallel branch for U1 music chip from main line
+                    { from: [4, 5], to: [5, 5] },
+                    { from: [5, 5], to: [5, 6] },
+                    // U1 chip position
+                    { from: [5, 6], to: [6, 6] },
+                    // Speaker from U1
+                    { from: [6, 6], to: [7, 6] },
+                    { from: [7, 6], to: [8, 6] },
+                    // Speaker position
+                    { from: [8, 6], to: [8, 5] },
+                    // Join paths back to battery -
+                    { from: [7, 5], to: [8, 5] },
+                    { from: [8, 5], to: [8, 7] },
+                    { from: [8, 7], to: [7, 7] },
+                    { from: [7, 7], to: [6, 7] },
+                    { from: [6, 7], to: [5, 7] },
+                    { from: [5, 7], to: [5, 8] },
+                ],
+                components: [
+                    { type: 'battery', x: 4.5, y: 8.5, label: 'B1B' },
+                    { type: 'lightsensor', x: 3, y: 3.5, label: 'RP' },
+                    { type: 'switch', x: 5, y: 3.5, label: 'S1', interactive: true },
+                    { type: 'lamp', x: 7, y: 4.5, label: 'L1', reactsTo: 'switch' },
+                    { type: 'u1', x: 5.5, y: 6, label: 'U1' },
+                    { type: 'speaker', x: 8, y: 5.5, label: 'SP', reactsTo: 'switch' }
+                ],
+                steps: [
+                    { text: 'Place the battery holder on the board.', showWires: [], showComponents: ['battery'] },
+                    { text: 'Connect wires from battery + going up.', showWires: [0,1,2], showComponents: ['battery'] },
+                    { text: 'Add wires to the light sensor position.', showWires: [0,1,2,3,4,5], showComponents: ['battery'] },
+                    { text: 'Place the light sensor (RP) - it detects darkness!', showWires: [0,1,2,3,4,5], showComponents: ['battery', 'lightsensor'] },
+                    { text: 'Add wires going right to switch S1.', showWires: [0,1,2,3,4,5,6,7,8], showComponents: ['battery', 'lightsensor'] },
+                    { text: 'Place switch S1 and continue to lamp.', showWires: [0,1,2,3,4,5,6,7,8,9,10,11], showComponents: ['battery', 'lightsensor', 'switch'] },
+                    { text: 'Place the lamp L1 - it reacts to light!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11], showComponents: ['battery', 'lightsensor', 'switch', 'lamp'] },
+                    { text: 'Add U1 music chip on parallel branch.', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14], showComponents: ['battery', 'lightsensor', 'switch', 'lamp', 'u1'] },
+                    { text: 'Add speaker for sound when triggered.', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17], showComponents: ['battery', 'lightsensor', 'switch', 'lamp', 'u1', 'speaker'] },
+                    { text: 'Complete circuit. Cover sensor = lamp ON! Use mirror to reflect light!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23], showComponents: ['battery', 'lightsensor', 'switch', 'lamp', 'u1', 'speaker'], final: true }
+                ],
+                quiz: [
+                    { q: 'What does the light sensor detect?', options: ['Sound', 'Light/darkness', 'Heat'], answer: 1 },
+                    { q: 'When you cover the sensor...', options: ['Nothing happens', 'More current flows (lamp ON)', 'Battery dies'], answer: 1 }
+                ]
+            },
+
+            // ===== PROJECT 10: DIT OF DAT (OR Gate) - IMG_3513 =====
+            // THIS OR THAT - light works if EITHER switch is on!
+            10: {
+                name: 'OR Gate',
+                intro: 'The light turns on if switch 1 OR switch 2 OR BOTH are on! Like a car door light! 🚗',
+                learns: [
+                    'OR = if THIS or THAT (or both!) then YES',
+                    'Like car lights: ANY door open = light ON',
+                    'Computers use OR gates millions of times per second!'
+                ],
+                funFact: '🚗 Fun Fact: Car interior lights use OR gates - open ANY door and the light turns on! Open both doors? Still on! This is exactly what you are building!',
+                parts: ['B1B', 'S1', 'S2', 'L1', '3', '2', '4'],
+                wires: [
+                    // From battery + (around E row 7) going up
+                    { from: [5, 7], to: [5, 6] },
+                    { from: [5, 6], to: [5, 5] },
+                    // Split into two parallel switch paths at row 5
+                    // Path 1 - switch S1 (left side)
+                    { from: [5, 5], to: [4, 5] },
+                    { from: [4, 5], to: [3, 5] },
+                    // Switch S1 vertical
+                    { from: [3, 5], to: [3, 4] },
+                    { from: [3, 4], to: [3, 3] },
+                    // Path 2 - switch S2 (right side)
+                    { from: [5, 5], to: [6, 5] },
+                    { from: [6, 5], to: [7, 5] },
+                    // Switch S2 vertical
+                    { from: [7, 5], to: [7, 4] },
+                    { from: [7, 4], to: [7, 3] },
+                    // Left path continues to join point
+                    { from: [3, 3], to: [4, 3] },
+                    { from: [4, 3], to: [5, 3] },
+                    // Right path joins at same point
+                    { from: [7, 3], to: [6, 3] },
+                    { from: [6, 3], to: [5, 3] },
+                    // From join point to lamp
+                    { from: [5, 3], to: [5, 2] },
+                    // Lamp position and back down
+                    { from: [5, 2], to: [6, 2] },
+                    { from: [6, 2], to: [6, 3] },
+                    // Back to battery -
+                    { from: [6, 3], to: [6, 6] },
+                    { from: [6, 6], to: [6, 7] },
+                ],
+                components: [
+                    { type: 'battery', x: 5.5, y: 7.5, label: 'B1B' },
+                    { type: 'switch', x: 3, y: 4, label: 'S1', interactive: true, vertical: true },
+                    { type: 'button', x: 7, y: 4, label: 'S2', interactive: true, vertical: true },
+                    { type: 'lamp', x: 5.5, y: 2, label: 'L1', reactsTo: 'or' }
+                ],
+                steps: [
+                    { text: 'Place the battery holder on the board.', showWires: [], showComponents: ['battery'] },
+                    { text: 'Add wires from battery + going up.', showWires: [0,1], showComponents: ['battery'] },
+                    { text: 'Create a SPLIT - two paths going left and right!', showWires: [0,1,2,3,6,7], showComponents: ['battery'] },
+                    { text: 'Place switch S1 on the LEFT path.', showWires: [0,1,2,3,4,5,6,7], showComponents: ['battery', 'switch'] },
+                    { text: 'Place switch S2 on the RIGHT path - PARALLEL to S1!', showWires: [0,1,2,3,4,5,6,7,8,9], showComponents: ['battery', 'switch', 'button'] },
+                    { text: 'Join both paths together at the top.', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13], showComponents: ['battery', 'switch', 'button'] },
+                    { text: 'Add the lamp at the join point.', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], showComponents: ['battery', 'switch', 'button', 'lamp'] },
+                    { text: 'Complete circuit. Light works if S1 OR S2 OR both are ON!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18], showComponents: ['battery', 'switch', 'button', 'lamp'], final: true }
+                ],
+                quiz: [
+                    { q: 'When does an OR gate output turn ON?', options: ['Only when both inputs are ON', 'When ANY input is ON', 'Only when both are OFF'], answer: 1 },
+                    { q: 'Car interior light uses OR gate - why?', options: ['Any door open = light ON', 'All doors must open', 'No reason'], answer: 0 }
+                ]
+            },
+
+            // ===== PROJECT 11: DIT EN DAT (AND Gate) - IMG_3514 =====
+            // THIS AND THAT - BOTH must be on! Safety circuits use this!
+            11: {
+                name: 'AND Gate',
+                intro: 'The motor ONLY works when BOTH switches are on! This is a safety circuit! 🧺',
+                learns: [
+                    'AND = BOTH THIS and THAT must be true!',
+                    'Washing machines use this: door closed AND start pressed',
+                    'It is a SAFETY feature - two conditions must be met!'
+                ],
+                funFact: '🧺 Fun Fact: Washing machines use AND gates for safety - the door must be closed AND you press start. If the door is open, nothing happens even if you press start!',
+                parts: ['B1B', 'S1', 'S2', 'M1', '3', '2'],
+                wires: [
+                    // From battery + (around E row 7) going up
+                    { from: [5, 7], to: [5, 6] },
+                    { from: [5, 6], to: [5, 5] },
+                    // Left towards switch S1
+                    { from: [5, 5], to: [4, 5] },
+                    { from: [4, 5], to: [3, 5] },
+                    // Switch S1 (slide switch, horizontal)
+                    { from: [3, 5], to: [3, 4] },
+                    // Continue up from S1
+                    { from: [3, 4], to: [3, 3] },
+                    // Right towards switch S2
+                    { from: [3, 3], to: [4, 3] },
+                    { from: [4, 3], to: [5, 3] },
+                    // Switch S2 (button, in series with S1)
+                    { from: [5, 3], to: [6, 3] },
+                    { from: [6, 3], to: [7, 3] },
+                    // Down to motor M1
+                    { from: [7, 3], to: [7, 4] },
+                    // Motor position
+                    { from: [7, 4], to: [7, 5] },
+                    // Back to battery -
+                    { from: [7, 5], to: [7, 6] },
+                    { from: [7, 6], to: [7, 7] },
+                    { from: [7, 7], to: [6, 7] },
+                ],
+                components: [
+                    { type: 'battery', x: 5.5, y: 7.5, label: 'B1B' },
+                    { type: 'switch', x: 3, y: 4.5, label: 'S1', interactive: true, vertical: true },
+                    { type: 'button', x: 5.5, y: 3, label: 'S2', interactive: true },
+                    { type: 'motor', x: 7, y: 4.5, label: 'M1', reactsTo: 'and', hasPropeller: true }
+                ],
+                steps: [
+                    { text: 'Place the battery holder on the board.', showWires: [], showComponents: ['battery'] },
+                    { text: 'Add wires from battery + going up and left.', showWires: [0,1,2,3], showComponents: ['battery'] },
+                    { text: 'Place slide switch S1 - FIRST switch in series.', showWires: [0,1,2,3,4,5], showComponents: ['battery', 'switch'] },
+                    { text: 'Add wires going right from S1.', showWires: [0,1,2,3,4,5,6,7], showComponents: ['battery', 'switch'] },
+                    { text: 'Place button S2 - SECOND switch in series (one after another!).', showWires: [0,1,2,3,4,5,6,7,8,9], showComponents: ['battery', 'switch', 'button'] },
+                    { text: 'Add wires down to motor position.', showWires: [0,1,2,3,4,5,6,7,8,9,10,11], showComponents: ['battery', 'switch', 'button'] },
+                    { text: 'Place the motor M1 with propeller.', showWires: [0,1,2,3,4,5,6,7,8,9,10,11], showComponents: ['battery', 'switch', 'button', 'motor'] },
+                    { text: 'Complete circuit. BOTH S1 AND S2 must be ON for motor to spin!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14], showComponents: ['battery', 'switch', 'button', 'motor'], final: true }
+                ],
+                quiz: [
+                    { q: 'When does an AND gate output turn ON?', options: ['When ANY input is ON', 'Only when BOTH inputs are ON', 'When both are OFF'], answer: 1 },
+                    { q: 'Washing machine uses AND - why?', options: ['Door closed AND start pressed', 'Just press start', 'Just close door'], answer: 0 }
+                ]
+            },
+
+            // ===== PROJECT 12: NIET DIT EN DAT (NAND Gate) - IMG_3515 =====
+            // NOT AND - the OPPOSITE! LED is ON except when both switches are on
+            12: {
+                name: 'NAND Gate',
+                intro: 'NAND means NOT AND - the LED is ON except when BOTH switches are on! Mind-bending! 🧠',
+                learns: [
+                    'NAND = NOT AND (the opposite of AND!)',
+                    'LED is ON most of the time, only OFF when BOTH switches are on',
+                    'ALL computer chips can be built using ONLY NAND gates!'
+                ],
+                funFact: '🧠 Fun Fact: EVERY computer in the world (phones, laptops, game consoles) is built from billions of tiny NAND gates! You are holding the building block of ALL computers!',
+                parts: ['B1B', 'S1', 'S2', 'D1', 'R1', '3', '2'],
+                wires: [
+                    // From battery + (around E-F row 7) going up
+                    { from: [6, 7], to: [6, 6] },
+                    { from: [6, 6], to: [6, 5] },
+                    // Split - one path to resistor/LED
+                    { from: [6, 5], to: [7, 5] },
+                    // Resistor R1 position
+                    { from: [7, 5], to: [8, 5] },
+                    // LED D1 position (after resistor)
+                    { from: [8, 5], to: [8, 4] },
+                    { from: [8, 4], to: [8, 3] },
+                    // Other split path to switches (bypass)
+                    { from: [6, 5], to: [5, 5] },
+                    { from: [5, 5], to: [4, 5] },
+                    // Switch S1 position (vertical)
+                    { from: [4, 5], to: [4, 4] },
+                    { from: [4, 4], to: [4, 3] },
+                    // Continue to S2
+                    { from: [4, 3], to: [5, 3] },
+                    { from: [5, 3], to: [6, 3] },
+                    // Switch S2 (button) in series
+                    { from: [6, 3], to: [7, 3] },
+                    { from: [7, 3], to: [8, 3] },
+                    // Both paths join and go back to battery -
+                    { from: [8, 3], to: [9, 3] },
+                    { from: [9, 3], to: [9, 4] },
+                    { from: [9, 4], to: [9, 5] },
+                    { from: [9, 5], to: [9, 6] },
+                    { from: [9, 6], to: [9, 7] },
+                    { from: [9, 7], to: [8, 7] },
+                    { from: [8, 7], to: [7, 7] },
+                ],
+                components: [
+                    { type: 'battery', x: 6.5, y: 7.5, label: 'B1B' },
+                    { type: 'switch', x: 4, y: 4, label: 'S1', interactive: true, vertical: true },
+                    { type: 'button', x: 6.5, y: 3, label: 'S2', interactive: true },
+                    { type: 'resistor', x: 7.5, y: 5, label: 'R1' },
+                    { type: 'led', x: 8, y: 4, label: 'D1', reactsTo: 'nand' }
+                ],
+                steps: [
+                    { text: 'Place the battery holder on the board.', showWires: [], showComponents: ['battery'] },
+                    { text: 'Connect wires from battery + going up.', showWires: [0,1], showComponents: ['battery'] },
+                    { text: 'Create a split - one path for LED, one for switches.', showWires: [0,1,2,6,7], showComponents: ['battery'] },
+                    { text: 'Add resistor R1 on the LED path.', showWires: [0,1,2,3,6,7], showComponents: ['battery', 'resistor'] },
+                    { text: 'Place the LED D1 after the resistor.', showWires: [0,1,2,3,4,5,6,7], showComponents: ['battery', 'resistor', 'led'] },
+                    { text: 'Add switch S1 on the bypass path.', showWires: [0,1,2,3,4,5,6,7,8,9], showComponents: ['battery', 'resistor', 'led', 'switch'] },
+                    { text: 'Add switch S2 in series with S1 on bypass.', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13], showComponents: ['battery', 'resistor', 'led', 'switch', 'button'] },
+                    { text: 'Complete circuit. LED is ON except when BOTH switches ON!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20], showComponents: ['battery', 'resistor', 'led', 'switch', 'button'], final: true }
+                ],
+                quiz: [
+                    { q: 'NAND stands for...', options: ['New AND', 'NOT AND', 'Next AND'], answer: 1 },
+                    { q: 'NAND output is OFF when...', options: ['Any input is ON', 'Both inputs are ON', 'Both are OFF'], answer: 1 }
+                ]
+            },
+
+            // ===== PROJECT 13: NIET DIT OF DAT (NOR Gate) - IMG_3516 =====
+            // NOT OR - LED only ON when BOTH switches are OFF!
+            13: {
+                name: 'NOR Gate',
+                intro: 'NOR means NOT OR - the LED is ONLY on when BOTH switches are OFF! Tricky! 🤯',
+                learns: [
+                    'NOR = NOT OR (the opposite of OR!)',
+                    'LED is only ON when NOTHING is switched on',
+                    'Like NAND, NOR can also build ANY computer circuit!'
+                ],
+                funFact: '🤯 Fun Fact: Apollo 11 (the rocket that went to the moon in 1969) had a computer built entirely from NOR gates! You are using the same logic that took humans to the moon!',
+                parts: ['B1B', 'S1', 'S2', 'D1', 'R1', '3', '2', '4'],
+                wires: [
+                    // From battery + (around E-F row 7) going up
+                    { from: [6, 7], to: [6, 6] },
+                    { from: [6, 6], to: [6, 5] },
+                    // Split - one path to resistor/LED
+                    { from: [6, 5], to: [7, 5] },
+                    // Resistor R1 position
+                    { from: [7, 5], to: [8, 5] },
+                    // LED D1 position
+                    { from: [8, 5], to: [8, 4] },
+                    { from: [8, 4], to: [8, 3] },
+                    // Other split - parallel bypass paths for switches (OR config)
+                    { from: [6, 5], to: [5, 5] },
+                    // First split for S1 (left bypass)
+                    { from: [5, 5], to: [4, 5] },
+                    // S1 vertical
+                    { from: [4, 5], to: [4, 4] },
+                    { from: [4, 4], to: [4, 3] },
+                    // Second split for S2 (right bypass, parallel to S1)
+                    { from: [5, 5], to: [5, 4] },
+                    { from: [5, 4], to: [5, 3] },
+                    // S2 position
+                    { from: [5, 3], to: [6, 3] },
+                    // Both S1 and S2 paths join
+                    { from: [4, 3], to: [5, 3] },
+                    // Join with LED path
+                    { from: [6, 3], to: [7, 3] },
+                    { from: [7, 3], to: [8, 3] },
+                    // Back to battery -
+                    { from: [8, 3], to: [9, 3] },
+                    { from: [9, 3], to: [9, 6] },
+                    { from: [9, 6], to: [9, 7] },
+                    { from: [9, 7], to: [8, 7] },
+                    { from: [8, 7], to: [7, 7] },
+                ],
+                components: [
+                    { type: 'battery', x: 6.5, y: 7.5, label: 'B1B' },
+                    { type: 'switch', x: 4, y: 4, label: 'S1', interactive: true, vertical: true },
+                    { type: 'button', x: 5.5, y: 3.5, label: 'S2', interactive: true },
+                    { type: 'resistor', x: 7.5, y: 5, label: 'R1' },
+                    { type: 'led', x: 8, y: 4, label: 'D1', reactsTo: 'nor' }
+                ],
+                steps: [
+                    { text: 'Place the battery holder on the board.', showWires: [], showComponents: ['battery'] },
+                    { text: 'Connect wires from battery + going up.', showWires: [0,1], showComponents: ['battery'] },
+                    { text: 'Create splits - one for LED, two parallel for switches.', showWires: [0,1,2,6,7], showComponents: ['battery'] },
+                    { text: 'Add resistor and LED on main path.', showWires: [0,1,2,3,4,5,6,7], showComponents: ['battery', 'resistor', 'led'] },
+                    { text: 'Add switch S1 on parallel bypass path 1 (left).', showWires: [0,1,2,3,4,5,6,7,8,9], showComponents: ['battery', 'resistor', 'led', 'switch'] },
+                    { text: 'Add switch S2 on parallel bypass path 2 (right).', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12], showComponents: ['battery', 'resistor', 'led', 'switch', 'button'] },
+                    { text: 'Join all paths together.', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], showComponents: ['battery', 'resistor', 'led', 'switch', 'button'] },
+                    { text: 'Complete circuit. LED only ON when BOTH switches OFF!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20], showComponents: ['battery', 'resistor', 'led', 'switch', 'button'], final: true }
+                ],
+                quiz: [
+                    { q: 'NOR stands for...', options: ['New OR', 'NOT OR', 'Next OR'], answer: 1 },
+                    { q: 'NOR output is ON when...', options: ['Any input is ON', 'Both inputs are ON', 'Both inputs are OFF'], answer: 2 }
+                ]
+            },
+
+            // ===== PROJECT 14: GELUIDSSIRENE (Alarm Siren) - IMG_3517 =====
+            // Based on book: U2 red chip, multiple switches for different alarm sounds
+            14: {
+                name: 'Alarm Siren',
+                intro: 'Make 5 different alarm sounds with the U2 chip! WEE-WOO-WEE-WOO! 🚨',
+                learns: [
+                    'U2 can make 5 different alarm sounds like police, ambulance, and fire truck!',
+                    'Connecting different pins (b and d) selects which alarm plays',
+                    'Real emergency vehicles use different sirens so you know who is coming!'
+                ],
+                funFact: '🚑 Fun Fact: Ambulance sirens can be heard from 1 kilometer away! Different countries have different siren sounds.',
+                parts: ['B1B', 'U2', 'SP', 'S1', 'S2', '3', '3', '2', '5'],
+                wires: [
+                    // Based on IMG_3517: U2 center-left, switches on top, speaker right
+                    // Battery + to U2 pin c (power)
+                    { from: [5, 8], to: [5, 7] },
+                    { from: [5, 7], to: [5, 6] },
+                    { from: [5, 6], to: [4, 6] },
+                    { from: [4, 6], to: [4, 5] },
+
+                    // U2 chip position - pin c receives power
+                    { from: [4, 5], to: [4, 4] },
+
+                    // Speaker output from U2 pin a (bottom-left of chip)
+                    { from: [3, 5], to: [3, 4] },
+                    { from: [3, 4], to: [3, 3] },
+                    { from: [3, 3], to: [4, 3] },
+                    { from: [4, 3], to: [5, 3] },
+                    { from: [5, 3], to: [6, 3] },
+                    { from: [6, 3], to: [7, 3] },
+                    // Speaker position
+                    { from: [7, 3], to: [8, 3] },
+
+                    // S1 slide switch - connects to pin b (input 1)
+                    { from: [5, 5], to: [6, 5] },
+                    { from: [6, 5], to: [7, 5] },
+                    // S1 switch position
+                    { from: [7, 5], to: [7, 4] },
+                    { from: [7, 4], to: [7, 3] },
+
+                    // S2 push button - connects to pin d (input 2)
+                    { from: [5, 4], to: [6, 4] },
+                    { from: [6, 4], to: [7, 4] },
+
+                    // Return to battery - (from pin e)
+                    { from: [5, 5], to: [5, 4] },
+                    { from: [8, 3], to: [8, 4] },
+                    { from: [8, 4], to: [8, 5] },
+                    { from: [8, 5], to: [8, 6] },
+                    { from: [8, 6], to: [8, 7] },
+                    { from: [8, 7], to: [7, 7] },
+                    { from: [7, 7], to: [6, 7] },
+                    { from: [6, 7], to: [6, 8] },
+                ],
+                components: [
+                    { type: 'battery', x: 5.5, y: 8.5, label: 'B1B' },
+                    { type: 'u2', x: 4.5, y: 4.5, label: 'U2' },
+                    { type: 'switch', x: 7, y: 4.5, label: 'S1', interactive: true, vertical: true },
+                    { type: 'button', x: 6.5, y: 4, label: 'S2', interactive: true },
+                    { type: 'speaker', x: 8, y: 3.5, label: 'SP', reactsTo: 'or' }
+                ],
+                steps: [
+                    { text: 'Place the battery holder at the bottom. Emergency vehicles need lots of power for loud sirens!', showWires: [], showComponents: ['battery'] },
+                    { text: 'Connect wires from battery + to where U2 will be (pin c = power +).', showWires: [0,1,2,3,4], showComponents: ['battery'] },
+                    { text: 'Place the U2 ALARM chip (the RED chip). This chip knows 5 different alarm sounds!', showWires: [0,1,2,3,4], showComponents: ['battery', 'u2'] },
+                    { text: 'Connect wires from pin A (speaker output) to the speaker position.', showWires: [0,1,2,3,4,5,6,7,8,9,10,11], showComponents: ['battery', 'u2'] },
+                    { text: 'Place the speaker SP. This will make the loud alarm sounds!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11], showComponents: ['battery', 'u2', 'speaker'] },
+                    { text: 'Add slide switch S1 connecting to pin B (input 1 - selects alarm type).', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], showComponents: ['battery', 'u2', 'speaker', 'switch'] },
+                    { text: 'Add push button S2 connecting to pin D (input 2 - more alarm options).', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17], showComponents: ['battery', 'u2', 'speaker', 'switch', 'button'] },
+                    { text: 'Complete the circuit back to battery -. Now try the 5 alarms: 1) S1 off, 2) S1 on, 3) S2 pressed, 4) S1+S2, 5) Connect pins together! 🚨', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25], showComponents: ['battery', 'u2', 'speaker', 'switch', 'button'], final: true }
+                ],
+                quiz: [
+                    { q: 'How many different alarms can U2 make?', options: ['3 alarms', '5 alarms', '8 alarms'], answer: 1 },
+                    { q: 'Why do different emergency vehicles have different sirens?', options: ['Just for fun', 'So people know which vehicle is coming', 'They are all the same'], answer: 1 }
+                ]
+            },
+
+            // ===== PROJECT 15: GEMENGDE GELUIDSEFFECTEN (Mixed Sounds) - IMG_3518 =====
+            // Based on book: U1 + U3 chips combined, WC sound sensor, shared speaker
+            15: {
+                name: 'Mixed Sound FX',
+                intro: 'This is the ULTIMATE sound project! Combine TWO chips (U1 music + U3 space) and add a clap sensor! 🎵👾',
+                learns: [
+                    'You can connect multiple chips together to make amazing effects!',
+                    'The sound sensor (WC) listens for claps and triggers sounds',
+                    'Both chips share one speaker - their sounds mix together!'
+                ],
+                funFact: '🎮 Fun Fact: Video game consoles like the old Nintendo used multiple sound chips to make all the different game sounds at the same time!',
+                parts: ['B1B', 'U1', 'U3', 'SP', 'WC', 'S1', 'S2', 'R1', '3', '3', '2', '4'],
+                wires: [
+                    // Based on IMG_3518: Complex circuit with U1 left, U3 right, WC in middle
+                    // Battery + main line going up
+                    { from: [5, 9], to: [5, 8] },
+                    { from: [5, 8], to: [5, 7] },
+
+                    // LEFT branch to U1 MUSIC chip
+                    { from: [5, 7], to: [4, 7] },
+                    { from: [4, 7], to: [3, 7] },
+                    { from: [3, 7], to: [3, 6] },
+                    { from: [3, 6], to: [3, 5] },
+                    // U1 pin c (power +)
+                    { from: [3, 5], to: [3, 4] },
+
+                    // RIGHT branch to U3 SPACEWAR chip
+                    { from: [5, 7], to: [6, 7] },
+                    { from: [6, 7], to: [7, 7] },
+                    { from: [7, 7], to: [7, 6] },
+                    { from: [7, 6], to: [7, 5] },
+                    // U3 pin c (power +)
+                    { from: [7, 5], to: [7, 4] },
+
+                    // Sound sensor WC in the middle - triggers U1
+                    { from: [4, 6], to: [5, 6] },
+                    { from: [5, 6], to: [5, 5] },
+                    // WC position
+                    { from: [5, 5], to: [5, 4] },
+
+                    // U1 output (pin e) to speaker
+                    { from: [4, 4], to: [4, 3] },
+                    { from: [4, 3], to: [5, 3] },
+
+                    // U3 output (pin a) also to speaker
+                    { from: [6, 4], to: [6, 3] },
+                    { from: [6, 3], to: [5, 3] },
+
+                    // Speaker connection (shared by both chips)
+                    { from: [5, 3], to: [5, 2] },
+                    // Speaker position
+                    { from: [5, 2], to: [6, 2] },
+
+                    // S1 slide switch for U1 continuous play
+                    { from: [2, 5], to: [2, 4] },
+                    { from: [2, 4], to: [3, 4] },
+
+                    // S2 push button for U3 sounds
+                    { from: [8, 5], to: [8, 4] },
+                    { from: [8, 4], to: [7, 4] },
+
+                    // Return paths to battery -
+                    { from: [6, 2], to: [7, 2] },
+                    { from: [7, 2], to: [8, 2] },
+                    { from: [8, 2], to: [8, 3] },
+                    { from: [8, 3], to: [8, 7] },
+                    { from: [8, 7], to: [8, 8] },
+                    { from: [8, 8], to: [7, 8] },
+                    { from: [7, 8], to: [6, 8] },
+                    { from: [6, 8], to: [6, 9] },
+                ],
+                components: [
+                    { type: 'battery', x: 5.5, y: 9.5, label: 'B1B' },
+                    { type: 'u1', x: 3.5, y: 4.5, label: 'U1' },
+                    { type: 'u3', x: 7, y: 4.5, label: 'U3' },
+                    { type: 'soundsensor', x: 5, y: 5, label: 'WC' },
+                    { type: 'speaker', x: 5.5, y: 2, label: 'SP', reactsTo: 'or' },
+                    { type: 'switch', x: 2, y: 4.5, label: 'S1', interactive: true, vertical: true },
+                    { type: 'button', x: 8, y: 4.5, label: 'S2', interactive: true }
+                ],
+                steps: [
+                    { text: 'This is the BIGGEST circuit! We\'re using TWO sound chips together! Place the battery holder.', showWires: [], showComponents: ['battery'] },
+                    { text: 'Connect the main power line going UP from battery +. This will split into two paths!', showWires: [0,1], showComponents: ['battery'] },
+                    { text: 'Add the LEFT branch going to where U1 (MUSIC chip) will be.', showWires: [0,1,2,3,4,5,6], showComponents: ['battery'] },
+                    { text: 'Place U1 MUSIC chip on the left side. It will play the song!', showWires: [0,1,2,3,4,5,6], showComponents: ['battery', 'u1'] },
+                    { text: 'Add the RIGHT branch going to where U3 (SPACEWAR chip) will be.', showWires: [0,1,2,3,4,5,6,7,8,9,10,11], showComponents: ['battery', 'u1'] },
+                    { text: 'Place U3 SPACEWAR chip on the right side. It will make space sounds!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11], showComponents: ['battery', 'u1', 'u3'] },
+                    { text: 'Add the sound sensor (WC) in the middle. It listens for CLAPS!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14], showComponents: ['battery', 'u1', 'u3', 'soundsensor'] },
+                    { text: 'Connect BOTH chip outputs to the SHARED speaker. The sounds will mix!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20], showComponents: ['battery', 'u1', 'u3', 'soundsensor', 'speaker'] },
+                    { text: 'Add S1 switch (controls U1 music) and S2 button (triggers U3 space sounds).', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24], showComponents: ['battery', 'u1', 'u3', 'soundsensor', 'speaker', 'switch', 'button'] },
+                    { text: 'Complete the circuit! Now: S1 ON = music plays, S2 = space sounds, CLAP = triggers WC! Try mixing them all! 🎵👾👏', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32], showComponents: ['battery', 'u1', 'u3', 'soundsensor', 'speaker', 'switch', 'button'], final: true }
+                ],
+                quiz: [
+                    { q: 'What does the sound sensor (WC) detect?', options: ['Light', 'Sound like clapping', 'Heat'], answer: 1 },
+                    { q: 'How many sound chips are used in this project?', options: ['1 chip', '2 chips (U1 + U3)', '3 chips'], answer: 1 }
+                ]
+            },
+
+            // ===== PROJECT 16: OPTISCHE EFFECTEN (Optical Effects) - IMG_3519/3520 =====
+            // Spin patterns and trick your brain! How movies work!
+            16: {
+                name: 'Optical Illusions',
+                intro: 'Spin the pattern disc and TRICK YOUR BRAIN! See things move that are not really moving! 🌀',
+                learns: [
+                    'Your brain remembers images for a split second - this is called "persistence of vision"',
+                    'Movies are just 24 pictures per second - your brain thinks it is smooth movement!',
+                    'Spinning patterns can make STILL things look like they are moving!'
+                ],
+                funFact: '🎬 Fun Fact: Movies show 24 pictures every second! Your brain blends them together so it looks like smooth movement. Without persistence of vision, movies would look like a slideshow!',
+                parts: ['B1B', 'M1', '8', 'S2', '3', '2'],
+                wires: [
+                    // From battery + (around E row 7) going up
+                    { from: [5, 7], to: [5, 6] },
+                    { from: [5, 6], to: [5, 5] },
+                    // Left to motor area
+                    { from: [5, 5], to: [4, 5] },
+                    { from: [4, 5], to: [4, 4] },
+                    // Motor M1 position (around D-E rows 3-4)
+                    { from: [4, 4], to: [4, 3] },
+                    { from: [4, 3], to: [5, 3] },
+                    // Through motor going right
+                    { from: [5, 3], to: [6, 3] },
+                    { from: [6, 3], to: [7, 3] },
+                    // Down to push button S2
+                    { from: [7, 3], to: [7, 4] },
+                    { from: [7, 4], to: [7, 5] },
+                    // Push button position
+                    { from: [7, 5], to: [7, 6] },
+                    // Back to battery -
+                    { from: [7, 6], to: [7, 7] },
+                    { from: [7, 7], to: [6, 7] },
+                ],
+                components: [
+                    { type: 'battery', x: 5.5, y: 7.5, label: 'B1B' },
+                    { type: 'motor', x: 5.5, y: 3, label: 'M1', reactsTo: 'button', hasPropeller: true, hasDisc: true },
+                    { type: 'button', x: 7, y: 5.5, label: 'S2', interactive: true }
+                ],
+                steps: [
+                    { text: 'Place the battery holder on the board.', showWires: [], showComponents: ['battery'] },
+                    { text: 'Connect wires going up from battery +.', showWires: [0,1], showComponents: ['battery'] },
+                    { text: 'Add wires going left towards motor position.', showWires: [0,1,2,3,4,5], showComponents: ['battery'] },
+                    { text: 'Place the motor (M1) - we will add a spiral disc!', showWires: [0,1,2,3,4,5,6,7], showComponents: ['battery', 'motor'] },
+                    { text: 'Add wires going down to push button position.', showWires: [0,1,2,3,4,5,6,7,8,9], showComponents: ['battery', 'motor'] },
+                    { text: 'Place push button (S2) to control the motor.', showWires: [0,1,2,3,4,5,6,7,8,9,10], showComponents: ['battery', 'motor', 'button'] },
+                    { text: 'Complete circuit back to battery -.', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12], showComponents: ['battery', 'motor', 'button'] },
+                    { text: 'Put spiral disc on motor. Press S2 to spin, stare at it, then look away - WOW!', showWires: [0,1,2,3,4,5,6,7,8,9,10,11,12], showComponents: ['battery', 'motor', 'button'], final: true }
+                ],
+                quiz: [
+                    { q: 'Why do you see motion after looking away?', options: ['Magic', 'Persistence of vision', 'Eyes are broken'], answer: 1 },
+                    { q: 'Movies show how many pictures per second?', options: ['5', '24', '100'], answer: 1 }
+                ]
+            }
+        };
+
+        // ==================== STATE ====================
+        let completedProjects = JSON.parse(localStorage.getItem('spektro-completed') || '[]');
+        let currentFilter = 'all';
+        let circuitState = { switchOn: false, buttonPressed: false };
+
+        // ==================== RENDER FUNCTIONS ====================
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            playSound('click');
+        }
+
+        function updateProgress() {
+            const percent = (completedProjects.length / 16) * 100;
+            document.getElementById('progress-text').textContent = `${completedProjects.length} / 16 Projects`;
+            document.getElementById('progress-fill').style.width = `${percent}%`;
+        }
+
+        function renderComponents() {
+            document.getElementById('component-grid').innerHTML = components.map(c => `
+                <div class="component-card" onclick="showComponentDetail('${c.id}')">
+                    <div class="comp-icon">${c.icon}</div>
+                    <h3>${c.name}</h3>
+                    <span class="comp-code">${c.code}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderProjects() {
+            const filtered = currentFilter === 'all' ? projects : projects.filter(p => p.category === currentFilter);
+            document.getElementById('project-grid').innerHTML = filtered.map(p => {
+                const done = completedProjects.includes(p.id);
+                return `
+                    <div class="project-card ${done ? 'completed' : ''}" onclick="startProject(${p.id})">
+                        ${done ? '<div class="completion-badge">✓</div>' : ''}
+                        <div class="project-header ${p.category}">
+                            <span class="project-number">#${p.id}</span>
+                            <h3>${p.name}</h3>
+                            <div class="project-stars">${'★'.repeat(p.difficulty)}${'☆'.repeat(3-p.difficulty)}</div>
+                        </div>
+                        <div class="project-body">
+                            <div class="category">${p.category}</div>
+                            <p class="description">${p.desc}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderBadges() {
+            document.getElementById('badges-container').innerHTML = badges.map(b => {
+                const earned = b.check(completedProjects);
+                return `<div style="width:60px;height:60px;border-radius:50%;background:${earned ? 'linear-gradient(135deg,#FFD700,#FFA000)' : '#e0e0e0'};display:flex;align-items:center;justify-content:center;font-size:1.8rem;opacity:${earned ? 1 : 0.5};cursor:pointer;" title="${b.name}">${b.icon}</div>`;
+            }).join('');
+        }
+
+        function filterProjects(cat) {
+            currentFilter = cat;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            renderProjects();
+        }
+
+        // ==================== CIRCUIT BOARD RENDERING ====================
+        function renderCircuitBoard(circuit, stepIndex, interactive = false) {
+            const step = circuit.steps[stepIndex];
+            const cellSize = 30;
+            const cols = 10, rows = 10;
+            const width = cols * cellSize + 60;
+            const height = rows * cellSize + 60;
+            const offsetX = 30, offsetY = 30;
+
+            let svg = `<svg class="board-svg" viewBox="0 0 ${width} ${height}" style="width:100%;max-width:450px;">`;
+
+            // Board background
+            svg += `<rect x="0" y="0" width="${width}" height="${height}" fill="#d4d4d4" rx="8"/>`;
+            svg += `<rect x="10" y="10" width="${width-20}" height="${height-20}" fill="#e8e8e8" rx="4"/>`;
+
+            // Grid labels
+            const letters = 'ABCDEFGHIJ';
+            for (let i = 0; i < cols; i++) {
+                svg += `<text x="${offsetX + i * cellSize + cellSize/2}" y="20" text-anchor="middle" font-size="10" fill="#666">${letters[i]}</text>`;
+            }
+            for (let i = 0; i < rows; i++) {
+                svg += `<text x="15" y="${offsetY + i * cellSize + cellSize/2 + 4}" text-anchor="middle" font-size="10" fill="#666">${i+1}</text>`;
+            }
+
+            // Grid holes (hexagonal pattern like real board)
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    const x = offsetX + col * cellSize + cellSize/2;
+                    const y = offsetY + row * cellSize + cellSize/2;
+                    svg += `<circle cx="${x}" cy="${y}" r="4" fill="#ccc" stroke="#bbb" stroke-width="1"/>`;
+                }
+            }
+
+            // Draw wires/connectors
+            if (step.showWires) {
+                step.showWires.forEach((wireIdx, i) => {
+                    const wire = circuit.wires[wireIdx];
+                    if (wire) {
+                        const x1 = offsetX + (wire.from[0] - 1) * cellSize + cellSize/2;
+                        const y1 = offsetY + (wire.from[1] - 1) * cellSize + cellSize/2;
+                        const x2 = offsetX + (wire.to[0] - 1) * cellSize + cellSize/2;
+                        const y2 = offsetY + (wire.to[1] - 1) * cellSize + cellSize/2;
+
+                        // Check if this wire is affected by switch state
+                        let wireColor = wire.color || '#1a1a1a';
+                        let strokeWidth = 6;
+
+                        // Highlight newest wires
+                        const isNew = i >= step.showWires.length - 2;
+                        if (isNew && !step.final) {
+                            wireColor = '#FF9800';
+                            strokeWidth = 8;
+                        }
+
+                        // Connector piece (rounded ends)
+                        svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${wireColor}" stroke-width="${strokeWidth}" stroke-linecap="round"/>`;
+
+                        // Connection dots at each end
+                        svg += `<circle cx="${x1}" cy="${y1}" r="5" fill="#333"/>`;
+                        svg += `<circle cx="${x2}" cy="${y2}" r="5" fill="#333"/>`;
+                    }
+                });
+            }
+
+            // Draw components
+            if (step.showComponents) {
+                step.showComponents.forEach(compType => {
+                    const comp = circuit.components.find(c => c.type === compType);
+                    if (comp) {
+                        svg += renderSVGComponent(comp, offsetX, offsetY, cellSize, interactive, circuitState);
+                    }
+                });
+            }
+
+            // Current flow animation when circuit is complete and switch is on
+            if (step.final && interactive && circuitState.switchOn) {
+                svg += renderCurrentFlow(circuit, offsetX, offsetY, cellSize);
+            }
+
+            svg += '</svg>';
+            return svg;
+        }
+
+        function renderSVGComponent(comp, offsetX, offsetY, cellSize, interactive, state) {
+            const x = offsetX + (comp.x - 1) * cellSize + cellSize/2;
+            const y = offsetY + (comp.y - 1) * cellSize + cellSize/2;
+            let svg = '';
+
+            // Calculate if component is on based on its reactsTo property
+            let isOn = false;
+            if (comp.reactsTo === 'switch') isOn = state.switchOn;
+            else if (comp.reactsTo === 'button') isOn = state.buttonPressed;
+            else if (comp.reactsTo === 'or') isOn = state.switchOn || state.buttonPressed;
+            else if (comp.reactsTo === 'and') isOn = state.switchOn && state.buttonPressed;
+            else if (comp.reactsTo === 'nand') isOn = !(state.switchOn && state.buttonPressed);
+            else if (comp.reactsTo === 'nor') isOn = !state.switchOn && !state.buttonPressed;
+            else if (comp.reactsTo === 'test') isOn = false; // Conductivity tester - manual
+
+            switch(comp.type) {
+                case 'battery':
+                    svg += `
+                        <g>
+                            <rect x="${x-30}" y="${y-18}" width="60" height="36" fill="#4CAF50" rx="4" stroke="#388E3C" stroke-width="2"/>
+                            <rect x="${x-25}" y="${y-12}" width="20" height="24" fill="#81C784" rx="2"/>
+                            <rect x="${x+5}" y="${y-12}" width="20" height="24" fill="#81C784" rx="2"/>
+                            <text x="${x-15}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="bold" fill="#1B5E20">+</text>
+                            <text x="${x+15}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="bold" fill="#1B5E20">−</text>
+                            <text x="${x}" y="${y+32}" text-anchor="middle" font-size="9" fill="#333">AA 1.5V</text>
+                        </g>
+                    `;
+                    break;
+
+                case 'lamp':
+                    const lampGlow = isOn ? '#FFEB3B' : '#FFF9C4';
+                    const lampStroke = isOn ? '#FFC107' : '#E0E0E0';
+                    svg += `
+                        <g>
+                            ${isOn ? `<circle cx="${x}" cy="${y}" r="25" fill="#FFEB3B" opacity="0.3"><animate attributeName="opacity" values="0.3;0.5;0.3" dur="1s" repeatCount="indefinite"/></circle>` : ''}
+                            <circle cx="${x}" cy="${y}" r="15" fill="${lampGlow}" stroke="${lampStroke}" stroke-width="3"/>
+                            <path d="M${x-6},${y-6} L${x+6},${y+6} M${x+6},${y-6} L${x-6},${y+6}" stroke="${isOn ? '#FF8F00' : '#BDBDBD'}" stroke-width="2" stroke-linecap="round"/>
+                            <text x="${x}" y="${y+28}" text-anchor="middle" font-size="9" fill="#333">${comp.label}</text>
+                        </g>
+                    `;
+                    break;
+
+                case 'switch':
+                    const switchOn = state.switchOn;
+                    const switchBg = switchOn ? '#4CAF50' : '#9E9E9E';
+                    const knobX = switchOn ? x + 10 : x - 10;
+                    svg += `
+                        <g class="interactive-switch" ${interactive ? `onclick="toggleSwitch()" style="cursor:pointer;"` : ''}>
+                            <rect x="${x-22}" y="${y-10}" width="44" height="20" fill="${switchBg}" rx="10" stroke="#333" stroke-width="2"/>
+                            <circle cx="${knobX}" cy="${y}" r="7" fill="white" stroke="#333" stroke-width="1"/>
+                            <text x="${x}" y="${y+25}" text-anchor="middle" font-size="9" fill="#333">${comp.label}</text>
+                            ${interactive ? `<text x="${x}" y="${y+36}" text-anchor="middle" font-size="8" fill="${switchOn ? '#4CAF50' : '#999'}">${switchOn ? 'ON' : 'OFF'}</text>` : ''}
+                        </g>
+                    `;
+                    break;
+
+                case 'button':
+                    const btnPressed = state.buttonPressed;
+                    const btnColor = btnPressed ? '#C62828' : '#F44336';
+                    svg += `
+                        <g class="interactive-switch" ${interactive ? `onmousedown="pressButton(true)" onmouseup="pressButton(false)" onmouseleave="pressButton(false)" style="cursor:pointer;"` : ''}>
+                            <rect x="${x-15}" y="${y-15}" width="30" height="30" fill="#424242" rx="4"/>
+                            <circle cx="${x}" cy="${y}" r="10" fill="${btnColor}" stroke="#B71C1C" stroke-width="2"/>
+                            ${btnPressed ? '' : `<circle cx="${x-3}" cy="${y-3}" r="3" fill="#FFCDD2" opacity="0.5"/>`}
+                            <text x="${x}" y="${y+28}" text-anchor="middle" font-size="9" fill="#333">${comp.label}</text>
+                        </g>
+                    `;
+                    break;
+
+                case 'motor':
+                    const motorSpinning = isOn;
+                    svg += `
+                        <g>
+                            <circle cx="${x}" cy="${y}" r="18" fill="#2196F3" stroke="#1565C0" stroke-width="2"/>
+                            <circle cx="${x}" cy="${y}" r="5" fill="#1565C0"/>
+                            ${comp.hasPropeller ? `
+                                <g transform="translate(${x}, ${y-25})">
+                                    <ellipse cx="0" cy="0" rx="25" ry="5" fill="#F44336" stroke="#C62828" stroke-width="1"
+                                        ${motorSpinning ? `><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="0.15s" repeatCount="indefinite"/` : ''}/>
+                                </g>
+                            ` : ''}
+                            <text x="${x}" y="${y+32}" text-anchor="middle" font-size="9" fill="#333">${comp.label}</text>
+                        </g>
+                    `;
+                    break;
+
+                case 'led':
+                    const ledOn = isOn || (comp.reactsTo === 'or' && (state.switchOn || state.buttonPressed)) ||
+                                  (comp.reactsTo === 'and' && state.switchOn && state.buttonPressed) ||
+                                  (comp.reactsTo === 'nand' && !(state.switchOn && state.buttonPressed)) ||
+                                  (comp.reactsTo === 'nor' && !state.switchOn && !state.buttonPressed);
+                    const ledColor = ledOn ? '#F44336' : '#FFCDD2';
+                    svg += `
+                        <g>
+                            ${ledOn ? `<circle cx="${x}" cy="${y}" r="20" fill="#F44336" opacity="0.3"><animate attributeName="opacity" values="0.3;0.5;0.3" dur="0.5s" repeatCount="indefinite"/></circle>` : ''}
+                            <circle cx="${x}" cy="${y}" r="12" fill="${ledColor}" stroke="#C62828" stroke-width="2"/>
+                            <circle cx="${x-3}" cy="${y-3}" r="4" fill="white" opacity="0.5"/>
+                            <text x="${x}" y="${y+25}" text-anchor="middle" font-size="9" fill="#333">${comp.label}</text>
+                        </g>
+                    `;
+                    break;
+
+                case 'resistor':
+                    svg += `
+                        <g>
+                            <rect x="${x-18}" y="${y-6}" width="36" height="12" fill="#D7CCC8" stroke="#8D6E63" stroke-width="1" rx="2"/>
+                            <rect x="${x-12}" y="${y-6}" width="5" height="12" fill="#8D6E63"/>
+                            <rect x="${x-4}" y="${y-6}" width="5" height="12" fill="#000"/>
+                            <rect x="${x+4}" y="${y-6}" width="5" height="12" fill="#795548"/>
+                            <rect x="${x+12}" y="${y-6}" width="3" height="12" fill="#FFD700"/>
+                            <text x="${x}" y="${y+20}" text-anchor="middle" font-size="8" fill="#333">${comp.label}</text>
+                        </g>
+                    `;
+                    break;
+
+                case 'speaker':
+                    const speakerOn = isOn;
+                    svg += `
+                        <g>
+                            <rect x="${x-14}" y="${y-14}" width="28" height="28" fill="#424242" rx="4"/>
+                            <circle cx="${x}" cy="${y}" r="10" fill="#212121"/>
+                            <circle cx="${x}" cy="${y}" r="4" fill="#616161"/>
+                            ${speakerOn ? `
+                                <path d="M${x+16},${y-8} Q${x+24},${y} ${x+16},${y+8}" fill="none" stroke="#2196F3" stroke-width="2" opacity="0.8">
+                                    <animate attributeName="opacity" values="0.8;0.2;0.8" dur="0.3s" repeatCount="indefinite"/>
+                                </path>
+                                <path d="M${x+20},${y-12} Q${x+30},${y} ${x+20},${y+12}" fill="none" stroke="#2196F3" stroke-width="2" opacity="0.6">
+                                    <animate attributeName="opacity" values="0.2;0.8;0.2" dur="0.3s" repeatCount="indefinite"/>
+                                </path>
+                            ` : ''}
+                            <text x="${x}" y="${y+28}" text-anchor="middle" font-size="9" fill="#333">${comp.label}</text>
+                        </g>
+                    `;
+                    break;
+
+                case 'u1':
+                    // U1 Music IC - Red chip with 5 pins (a,b,c,d,e) matching book exactly
+                    // Pin layout: b,d on top; a,c,e on bottom
+                    // a=battery-, b=single play, c=battery+, d=continuous, e=speaker out
+                    svg += `
+                        <g>
+                            <!-- Chip body -->
+                            <rect x="${x-28}" y="${y-18}" width="56" height="36" fill="#8B0000" rx="4" stroke="#5C0000" stroke-width="2"/>
+                            <!-- Pin 1 indicator dot -->
+                            <circle cx="${x-22}" cy="${y-12}" r="3" fill="#FFCDD2"/>
+                            <!-- Chip label -->
+                            <text x="${x}" y="${y-2}" text-anchor="middle" font-size="12" font-weight="bold" fill="white">U1</text>
+                            <text x="${x}" y="${y+10}" text-anchor="middle" font-size="8" fill="#FFCDD2">MUSIC IC</text>
+
+                            <!-- Top pins: b (left), d (right) -->
+                            <circle cx="${x-18}" cy="${y-18}" r="5" fill="#FFD700" stroke="#B8860B" stroke-width="1"/>
+                            <text x="${x-18}" y="${y-26}" text-anchor="middle" font-size="8" font-weight="bold" fill="#333">b</text>
+                            <circle cx="${x+18}" cy="${y-18}" r="5" fill="#FFD700" stroke="#B8860B" stroke-width="1"/>
+                            <text x="${x+18}" y="${y-26}" text-anchor="middle" font-size="8" font-weight="bold" fill="#333">d</text>
+
+                            <!-- Bottom pins: a (left), c (center), e (right) -->
+                            <circle cx="${x-18}" cy="${y+18}" r="5" fill="#333" stroke="#000" stroke-width="1"/>
+                            <text x="${x-18}" y="${y+32}" text-anchor="middle" font-size="8" font-weight="bold" fill="#333">a</text>
+                            <text x="${x-18}" y="${y+40}" text-anchor="middle" font-size="6" fill="#666">(-)</text>
+
+                            <circle cx="${x}" cy="${y+18}" r="5" fill="#F44336" stroke="#C62828" stroke-width="1"/>
+                            <text x="${x}" y="${y+32}" text-anchor="middle" font-size="8" font-weight="bold" fill="#333">c</text>
+                            <text x="${x}" y="${y+40}" text-anchor="middle" font-size="6" fill="#666">(+)</text>
+
+                            <circle cx="${x+18}" cy="${y+18}" r="5" fill="#FF9800" stroke="#E65100" stroke-width="1"/>
+                            <text x="${x+18}" y="${y+32}" text-anchor="middle" font-size="8" font-weight="bold" fill="#333">e</text>
+                            <text x="${x+18}" y="${y+40}" text-anchor="middle" font-size="6" fill="#666">speaker</text>
+                        </g>
+                    `;
+                    break;
+
+                case 'u2':
+                    // U2 Alarm IC - Red chip with 5 pins (a,b,c,d,e) matching book exactly
+                    // Pin layout: b,d on top; a,c,e on bottom
+                    // a=speaker out, b=input1, c=battery+, d=input2, e=battery-
+                    svg += `
+                        <g>
+                            <!-- Chip body -->
+                            <rect x="${x-28}" y="${y-18}" width="56" height="36" fill="#8B0000" rx="4" stroke="#5C0000" stroke-width="2"/>
+                            <!-- Pin 1 indicator dot -->
+                            <circle cx="${x-22}" cy="${y-12}" r="3" fill="#FFCDD2"/>
+                            <!-- Chip label -->
+                            <text x="${x}" y="${y-2}" text-anchor="middle" font-size="12" font-weight="bold" fill="white">U2</text>
+                            <text x="${x}" y="${y+10}" text-anchor="middle" font-size="8" fill="#FFCDD2">ALARM IC</text>
+
+                            <!-- Top pins: b (left), d (right) - inputs -->
+                            <circle cx="${x-18}" cy="${y-18}" r="5" fill="#FFD700" stroke="#B8860B" stroke-width="1"/>
+                            <text x="${x-18}" y="${y-26}" text-anchor="middle" font-size="8" font-weight="bold" fill="#333">b</text>
+                            <circle cx="${x+18}" cy="${y-18}" r="5" fill="#FFD700" stroke="#B8860B" stroke-width="1"/>
+                            <text x="${x+18}" y="${y-26}" text-anchor="middle" font-size="8" font-weight="bold" fill="#333">d</text>
+
+                            <!-- Bottom pins: a (left)=speaker, c (center)=+, e (right)=- -->
+                            <circle cx="${x-18}" cy="${y+18}" r="5" fill="#FF9800" stroke="#E65100" stroke-width="1"/>
+                            <text x="${x-18}" y="${y+32}" text-anchor="middle" font-size="8" font-weight="bold" fill="#333">a</text>
+                            <text x="${x-18}" y="${y+40}" text-anchor="middle" font-size="6" fill="#666">speaker</text>
+
+                            <circle cx="${x}" cy="${y+18}" r="5" fill="#F44336" stroke="#C62828" stroke-width="1"/>
+                            <text x="${x}" y="${y+32}" text-anchor="middle" font-size="8" font-weight="bold" fill="#333">c</text>
+                            <text x="${x}" y="${y+40}" text-anchor="middle" font-size="6" fill="#666">(+)</text>
+
+                            <circle cx="${x+18}" cy="${y+18}" r="5" fill="#333" stroke="#000" stroke-width="1"/>
+                            <text x="${x+18}" y="${y+32}" text-anchor="middle" font-size="8" font-weight="bold" fill="#333">e</text>
+                            <text x="${x+18}" y="${y+40}" text-anchor="middle" font-size="6" fill="#666">(-)</text>
+                        </g>
+                    `;
+                    break;
+
+                case 'u3':
+                    // U3 Spacewar IC - Blue chip with 5 pins (a,b,c,d,e) matching book exactly
+                    // Pin layout: b,d on top; a,c,e on bottom
+                    // a=speaker out, b=input1, c=battery+, d=input2, e=battery-
+                    svg += `
+                        <g>
+                            <!-- Chip body -->
+                            <rect x="${x-28}" y="${y-18}" width="56" height="36" fill="#1565C0" rx="4" stroke="#0D47A1" stroke-width="2"/>
+                            <!-- Pin 1 indicator dot -->
+                            <circle cx="${x-22}" cy="${y-12}" r="3" fill="#BBDEFB"/>
+                            <!-- Chip label -->
+                            <text x="${x}" y="${y-2}" text-anchor="middle" font-size="12" font-weight="bold" fill="white">U3</text>
+                            <text x="${x}" y="${y+10}" text-anchor="middle" font-size="8" fill="#BBDEFB">SPACEWAR</text>
+
+                            <!-- Top pins: b (left), d (right) - inputs -->
+                            <circle cx="${x-18}" cy="${y-18}" r="5" fill="#FFD700" stroke="#B8860B" stroke-width="1"/>
+                            <text x="${x-18}" y="${y-26}" text-anchor="middle" font-size="8" font-weight="bold" fill="#333">b</text>
+                            <circle cx="${x+18}" cy="${y-18}" r="5" fill="#FFD700" stroke="#B8860B" stroke-width="1"/>
+                            <text x="${x+18}" y="${y-26}" text-anchor="middle" font-size="8" font-weight="bold" fill="#333">d</text>
+
+                            <!-- Bottom pins: a (left)=speaker, c (center)=+, e (right)=- -->
+                            <circle cx="${x-18}" cy="${y+18}" r="5" fill="#FF9800" stroke="#E65100" stroke-width="1"/>
+                            <text x="${x-18}" y="${y+32}" text-anchor="middle" font-size="8" font-weight="bold" fill="#333">a</text>
+                            <text x="${x-18}" y="${y+40}" text-anchor="middle" font-size="6" fill="#666">speaker</text>
+
+                            <circle cx="${x}" cy="${y+18}" r="5" fill="#F44336" stroke="#C62828" stroke-width="1"/>
+                            <text x="${x}" y="${y+32}" text-anchor="middle" font-size="8" font-weight="bold" fill="#333">c</text>
+                            <text x="${x}" y="${y+40}" text-anchor="middle" font-size="6" fill="#666">(+)</text>
+
+                            <circle cx="${x+18}" cy="${y+18}" r="5" fill="#333" stroke="#000" stroke-width="1"/>
+                            <text x="${x+18}" y="${y+32}" text-anchor="middle" font-size="8" font-weight="bold" fill="#333">e</text>
+                            <text x="${x+18}" y="${y+40}" text-anchor="middle" font-size="6" fill="#666">(-)</text>
+                        </g>
+                    `;
+                    break;
+
+                case 'lightsensor':
+                    svg += `
+                        <g>
+                            <circle cx="${x}" cy="${y}" r="14" fill="#FFF9C4" stroke="#FBC02D" stroke-width="2"/>
+                            <circle cx="${x}" cy="${y}" r="8" fill="#FFEB3B"/>
+                            <circle cx="${x}" cy="${y}" r="4" fill="#FF8F00"/>
+                            <text x="${x}" y="${y+28}" text-anchor="middle" font-size="9" fill="#333">${comp.label}</text>
+                        </g>
+                    `;
+                    break;
+
+                case 'soundsensor':
+                    svg += `
+                        <g>
+                            <rect x="${x-12}" y="${y-16}" width="24" height="32" fill="#455A64" rx="12"/>
+                            <circle cx="${x}" cy="${y-6}" r="6" fill="#263238"/>
+                            <rect x="${x-4}" y="${y+4}" width="8" height="6" fill="#263238" rx="1"/>
+                            <text x="${x}" y="${y+30}" text-anchor="middle" font-size="9" fill="#333">${comp.label}</text>
+                        </g>
+                    `;
+                    break;
+
+                case 'probe':
+                    svg += `
+                        <g>
+                            <line x1="${x}" y1="${y-12}" x2="${x}" y2="${y+12}" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+                            <circle cx="${x}" cy="${y+12}" r="5" fill="#F44336" stroke="#C62828" stroke-width="1"/>
+                            <text x="${x}" y="${y+28}" text-anchor="middle" font-size="9" fill="#333">${comp.label}</text>
+                        </g>
+                    `;
+                    break;
+            }
+
+            return svg;
+        }
+
+        function renderCurrentFlow(circuit, offsetX, offsetY, cellSize) {
+            let svg = '';
+            circuit.wires.forEach(wire => {
+                const x1 = offsetX + (wire.from[0] - 1) * cellSize + cellSize/2;
+                const y1 = offsetY + (wire.from[1] - 1) * cellSize + cellSize/2;
+                const x2 = offsetX + (wire.to[0] - 1) * cellSize + cellSize/2;
+                const y2 = offsetY + (wire.to[1] - 1) * cellSize + cellSize/2;
+
+                svg += `
+                    <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"
+                          stroke="#FFEB3B" stroke-width="3" stroke-linecap="round"
+                          stroke-dasharray="8,8" opacity="0.8">
+                        <animate attributeName="stroke-dashoffset" from="16" to="0" dur="0.3s" repeatCount="indefinite"/>
+                    </line>
+                `;
+            });
+            return svg;
+        }
+
+        // ==================== INTERACTIVITY ====================
+        function toggleSwitch() {
+            circuitState.switchOn = !circuitState.switchOn;
+            updateCircuitDisplay();
+            playSound(circuitState.switchOn ? 'success' : 'click');
+        }
+
+        function pressButton(pressed) {
+            circuitState.buttonPressed = pressed;
+            updateCircuitDisplay();
+            if (pressed) playSound('click');
+        }
+
+        function updateCircuitDisplay() {
+            const boardContainer = document.getElementById('circuit-board-container');
+            if (boardContainer && window.currentCircuit && window.currentStepIndex !== undefined) {
+                boardContainer.innerHTML = renderCircuitBoard(window.currentCircuit, window.currentStepIndex, true);
+            }
+        }
+
+        // ==================== PROJECT FLOW ====================
+        function startProject(projectId) {
+            const circuit = circuits[projectId];
+            if (!circuit) {
+                alert(`Project ${projectId} coming soon!`);
+                return;
+            }
+
+            circuitState = { switchOn: false, buttonPressed: false };
+            window.currentCircuit = circuit;
+            window.currentStepIndex = 0;
+            window.currentProjectId = projectId;
+
+            showProjectStep(0);
+            showScreen('project-builder-screen');
+            playSound('click');
+        }
+
+        function showProjectStep(stepIndex) {
+            const circuit = window.currentCircuit;
+            const step = circuit.steps[stepIndex];
+            window.currentStepIndex = stepIndex;
+
+            const isInteractive = step.final;
+
+            const screen = document.getElementById('project-builder-screen');
+            screen.innerHTML = `
+                <div class="header" style="padding-bottom:10px;">
+                    <button class="back-btn" onclick="showScreen('projects-screen')">← Back</button>
+                    <h1>${circuit.name}</h1>
+                </div>
+
+                <!-- Progress -->
+                <div style="max-width:600px;margin:0 auto 20px;padding:0 20px;">
+                    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-weight:600;color:var(--primary);">
+                        <span>Step ${stepIndex + 1} of ${circuit.steps.length}</span>
+                        <span>${Math.round(((stepIndex + 1) / circuit.steps.length) * 100)}%</span>
+                    </div>
+                    <div style="height:10px;background:#e0e0e0;border-radius:5px;overflow:hidden;">
+                        <div style="height:100%;width:${((stepIndex + 1) / circuit.steps.length) * 100}%;background:linear-gradient(90deg,var(--secondary),var(--primary));border-radius:5px;"></div>
+                    </div>
+                </div>
+
+                <div style="max-width:900px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                    <!-- Circuit Board -->
+                    <div class="circuit-container">
+                        <h3 style="text-align:center;margin-bottom:15px;color:var(--primary);">Your Circuit Board</h3>
+                        <div id="circuit-board-container" style="text-align:center;">
+                            ${renderCircuitBoard(circuit, stepIndex, isInteractive)}
+                        </div>
+
+                        ${isInteractive ? `
+                            <div class="play-area">
+                                <h3>🎮 Try it out!</h3>
+                                <p style="text-align:center;margin-bottom:15px;color:#666;">Click the switch or button to control your circuit!</p>
+                                <div class="play-controls">
+                                    ${circuit.components.some(c => c.type === 'switch') ? `
+                                        <button class="play-btn switch-btn ${circuitState.switchOn ? 'on' : ''}" onclick="toggleSwitch()">
+                                            🎚️ Switch: ${circuitState.switchOn ? 'ON' : 'OFF'}
+                                        </button>
+                                    ` : ''}
+                                    ${circuit.components.some(c => c.type === 'button') ? `
+                                        <button class="play-btn switch-btn ${circuitState.buttonPressed ? 'on' : ''}"
+                                                onmousedown="pressButton(true)" onmouseup="pressButton(false)" onmouseleave="pressButton(false)">
+                                            🔘 Hold Button
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Instructions -->
+                    <div>
+                        <div style="background:white;border-radius:20px;padding:25px;box-shadow:var(--card-shadow);margin-bottom:20px;">
+                            <div style="font-size:3rem;text-align:center;margin-bottom:15px;">
+                                ${step.final ? '🎉' : '👆'}
+                            </div>
+                            <h3 style="font-size:1.2rem;line-height:1.6;margin-bottom:15px;">${step.text}</h3>
+                            ${step.final ? `
+                                <div style="background:#e8f5e9;padding:15px;border-radius:12px;border-left:4px solid var(--success);margin-bottom:15px;">
+                                    <strong style="color:var(--success);">✅ Circuit Complete!</strong>
+                                    <p style="margin-top:8px;">Use the controls on the left to play with your circuit!</p>
+                                </div>
+                                ${circuit.funFact ? `
+                                <div style="background:#e3f2fd;padding:15px;border-radius:12px;border-left:4px solid var(--primary);">
+                                    <strong style="color:var(--primary);">🧠 Did You Know?</strong>
+                                    <p style="margin-top:8px;line-height:1.6;">${circuit.funFact}</p>
+                                </div>
+                                ` : ''}
+                            ` : `
+                                <div style="background:#fff8e1;padding:15px;border-radius:12px;border-left:4px solid var(--accent);">
+                                    <strong style="color:var(--accent);">💡 Tip</strong>
+                                    <p style="margin-top:8px;">Orange wires show what's new in this step!</p>
+                                </div>
+                            `}
+                        </div>
+
+                        <!-- Navigation -->
+                        <div style="display:flex;gap:15px;justify-content:center;">
+                            ${stepIndex > 0 ? `
+                                <button onclick="showProjectStep(${stepIndex - 1})" style="background:#e0e0e0;color:#333;border:none;padding:12px 25px;border-radius:25px;font-size:1rem;font-weight:600;cursor:pointer;font-family:'Nunito',sans-serif;">← Previous</button>
+                            ` : ''}
+
+                            ${step.final ? `
+                                <button onclick="finishProject()" style="background:linear-gradient(135deg,var(--success),#388E3C);color:white;border:none;padding:12px 30px;border-radius:25px;font-size:1.1rem;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;box-shadow:0 4px 15px rgba(76,175,80,0.4);">
+                                    Complete & Take Quiz! ✓
+                                </button>
+                            ` : `
+                                <button onclick="showProjectStep(${stepIndex + 1})" style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white;border:none;padding:12px 30px;border-radius:25px;font-size:1.1rem;font-weight:700;cursor:pointer;font-family:'Nunito',sans-serif;box-shadow:0 4px 15px rgba(0,136,204,0.4);">
+                                    Next Step →
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function finishProject() {
+            const projectId = window.currentProjectId;
+            const circuit = window.currentCircuit;
+
+            if (!completedProjects.includes(projectId)) {
+                completedProjects.push(projectId);
+                localStorage.setItem('spektro-completed', JSON.stringify(completedProjects));
+                updateProgress();
+                renderProjects();
+                renderBadges();
+            }
+
+            // Show quiz with circuit still visible
+            showQuiz(circuit, 0, 0);
+            playSound('success');
+            createConfetti();
+        }
+
+        function showQuiz(circuit, questionIndex, score) {
+            if (questionIndex >= circuit.quiz.length) {
+                showQuizResults(score, circuit.quiz.length);
+                return;
+            }
+
+            const q = circuit.quiz[questionIndex];
+            const screen = document.getElementById('project-builder-screen');
+
+            screen.innerHTML = `
+                <div class="header">
+                    <h1>🎉 Quiz Time!</h1>
+                </div>
+
+                <div style="max-width:900px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+                    <!-- Circuit Board stays visible -->
+                    <div class="circuit-container">
+                        <h3 style="text-align:center;margin-bottom:15px;color:var(--primary);">Your Circuit</h3>
+                        <div id="circuit-board-container" style="text-align:center;">
+                            ${renderCircuitBoard(circuit, circuit.steps.length - 1, true)}
+                        </div>
+                        <div class="play-area">
+                            <h3>🎮 Keep playing!</h3>
+                            <div class="play-controls">
+                                ${circuit.components.some(c => c.type === 'switch') ? `
+                                    <button class="play-btn switch-btn ${circuitState.switchOn ? 'on' : ''}" onclick="toggleSwitch()">
+                                        🎚️ Switch: ${circuitState.switchOn ? 'ON' : 'OFF'}
+                                    </button>
+                                ` : ''}
+                                ${circuit.components.some(c => c.type === 'button') ? `
+                                    <button class="play-btn switch-btn" onmousedown="pressButton(true)" onmouseup="pressButton(false)">
+                                        🔘 Hold Button
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quiz -->
+                    <div style="background:white;border-radius:20px;padding:30px;box-shadow:var(--card-shadow);">
+                        <div style="text-align:center;margin-bottom:20px;color:var(--primary);font-weight:600;">
+                            Question ${questionIndex + 1} of ${circuit.quiz.length}
+                        </div>
+                        <h2 style="margin-bottom:25px;line-height:1.5;text-align:center;">${q.q}</h2>
+                        <div style="display:flex;flex-direction:column;gap:12px;">
+                            ${q.options.map((opt, i) => `
+                                <button onclick="checkAnswer(${i}, ${q.answer}, ${score}, ${questionIndex})" style="
+                                    background:#f5f5f5;border:2px solid #e0e0e0;padding:15px 20px;border-radius:12px;
+                                    font-size:1rem;cursor:pointer;font-family:'Nunito',sans-serif;text-align:left;
+                                    transition:all 0.3s;
+                                " onmouseover="this.style.borderColor='var(--primary)';this.style.background='#e3f2fd'"
+                                   onmouseout="this.style.borderColor='#e0e0e0';this.style.background='#f5f5f5'">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkAnswer(selected, correct, currentScore, questionIndex) {
+            const newScore = selected === correct ? currentScore + 1 : currentScore;
+            playSound(selected === correct ? 'success' : 'click');
+            setTimeout(() => showQuiz(window.currentCircuit, questionIndex + 1, newScore), 300);
+        }
+
+        function showQuizResults(score, total) {
+            const percent = (score / total) * 100;
+            const screen = document.getElementById('project-builder-screen');
+
+            screen.innerHTML = `
+                <div style="min-height:80vh;display:flex;align-items:center;justify-content:center;">
+                    <div style="text-align:center;max-width:400px;padding:20px;">
+                        <div style="font-size:5rem;margin-bottom:20px;">${percent >= 80 ? '🏆' : percent >= 50 ? '👍' : '📚'}</div>
+                        <h1 style="margin-bottom:15px;">Quiz Complete!</h1>
+                        <h2 style="color:var(--primary);margin-bottom:25px;">${score} / ${total} correct!</h2>
+                        <p style="margin-bottom:30px;color:#666;">
+                            ${percent >= 80 ? 'Amazing! You really understand this! 🌟' :
+                              percent >= 50 ? 'Good job! Keep learning! 💪' :
+                              'Try building the project again! 📖'}
+                        </p>
+                        <button onclick="showScreen('projects-screen')" style="
+                            background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:white;
+                            border:none;padding:15px 30px;border-radius:25px;font-size:1.1rem;font-weight:700;
+                            cursor:pointer;font-family:'Nunito',sans-serif;">
+                            Build Another Project! 🔨
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== MODALS ====================
+        function showComponentDetail(compId) {
+            const comp = components.find(c => c.id === compId);
+            if (!comp) return;
+            document.getElementById('modal-title').textContent = comp.name;
+            document.getElementById('modal-body').innerHTML = `
+                <div style="text-align:center;margin-bottom:20px;">
+                    <div style="font-size:5rem;margin-bottom:15px;">${comp.icon}</div>
+                    <span style="background:var(--primary);color:white;padding:8px 16px;border-radius:20px;font-weight:700;">Code: ${comp.code}</span>
+                </div>
+                <p style="font-size:1.1rem;line-height:1.8;color:#555;">${comp.desc}</p>
+            `;
+            document.getElementById('modal-overlay').classList.add('active');
+        }
+
+        function showChipDetail(chipId) {
+            const details = {
+                u1: {
+                    title: 'U1 - Music Chip 🎵',
+                    content: `
+                        <div style="text-align:center;margin-bottom:20px;">
+                            <div style="display:inline-block;background:#8B0000;color:white;padding:15px 25px;border-radius:8px;font-weight:bold;">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+                                    <span style="padding:5px;background:#FFD700;color:#333;border-radius:4px;margin-right:20px;">b</span>
+                                    <span style="padding:5px;background:#FFD700;color:#333;border-radius:4px;">d</span>
+                                </div>
+                                <div style="padding:10px 0;font-size:1.2em;">U1 MUSIC</div>
+                                <div style="display:flex;justify-content:space-between;">
+                                    <span style="padding:5px;background:#333;color:white;border-radius:4px;">a</span>
+                                    <span style="padding:5px;background:#F44336;color:white;border-radius:4px;">c</span>
+                                    <span style="padding:5px;background:#FF9800;color:white;border-radius:4px;">e</span>
+                                </div>
+                            </div>
+                        </div>
+                        <h4 style="margin-bottom:10px;">Pin Connections:</h4>
+                        <ul style="text-align:left;line-height:2;">
+                            <li><b style="background:#333;color:white;padding:2px 6px;border-radius:4px;">a</b> = Battery MINUS (-)</li>
+                            <li><b style="background:#FFD700;color:#333;padding:2px 6px;border-radius:4px;">b</b> = Single play (touch to + for ONE song)</li>
+                            <li><b style="background:#F44336;color:white;padding:2px 6px;border-radius:4px;">c</b> = Battery PLUS (+)</li>
+                            <li><b style="background:#FFD700;color:#333;padding:2px 6px;border-radius:4px;">d</b> = Continuous play (hold to + for REPEAT)</li>
+                            <li><b style="background:#FF9800;color:white;padding:2px 6px;border-radius:4px;">e</b> = Speaker OUTPUT (connect speaker here)</li>
+                        </ul>
+                        <p style="margin-top:15px;background:#e3f2fd;padding:10px;border-radius:8px;">💡 The music is stored INSIDE the chip - like a tiny music box!</p>
+                    `
+                },
+                u2: {
+                    title: 'U2 - Alarm Chip 🚨',
+                    content: `
+                        <div style="text-align:center;margin-bottom:20px;">
+                            <div style="display:inline-block;background:#8B0000;color:white;padding:15px 25px;border-radius:8px;font-weight:bold;">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+                                    <span style="padding:5px;background:#FFD700;color:#333;border-radius:4px;margin-right:20px;">b</span>
+                                    <span style="padding:5px;background:#FFD700;color:#333;border-radius:4px;">d</span>
+                                </div>
+                                <div style="padding:10px 0;font-size:1.2em;">U2 ALARM</div>
+                                <div style="display:flex;justify-content:space-between;">
+                                    <span style="padding:5px;background:#FF9800;color:white;border-radius:4px;">a</span>
+                                    <span style="padding:5px;background:#F44336;color:white;border-radius:4px;">c</span>
+                                    <span style="padding:5px;background:#333;color:white;border-radius:4px;">e</span>
+                                </div>
+                            </div>
+                        </div>
+                        <h4 style="margin-bottom:10px;">Pin Connections:</h4>
+                        <ul style="text-align:left;line-height:2;">
+                            <li><b style="background:#FF9800;color:white;padding:2px 6px;border-radius:4px;">a</b> = Speaker OUTPUT (connect speaker here)</li>
+                            <li><b style="background:#FFD700;color:#333;padding:2px 6px;border-radius:4px;">b</b> = Input 1 (for alarm selection)</li>
+                            <li><b style="background:#F44336;color:white;padding:2px 6px;border-radius:4px;">c</b> = Battery PLUS (+)</li>
+                            <li><b style="background:#FFD700;color:#333;padding:2px 6px;border-radius:4px;">d</b> = Input 2 (for alarm selection)</li>
+                            <li><b style="background:#333;color:white;padding:2px 6px;border-radius:4px;">e</b> = Battery MINUS (-)</li>
+                        </ul>
+                        <p style="margin-top:15px;background:#ffebee;padding:10px;border-radius:8px;">🚨 5 alarms! Mix connections to b and d for different sounds: police, ambulance, fire truck!</p>
+                    `
+                },
+                u3: {
+                    title: 'U3 - Spacewar Chip 👾',
+                    content: `
+                        <div style="text-align:center;margin-bottom:20px;">
+                            <div style="display:inline-block;background:#1565C0;color:white;padding:15px 25px;border-radius:8px;font-weight:bold;">
+                                <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+                                    <span style="padding:5px;background:#FFD700;color:#333;border-radius:4px;margin-right:20px;">b</span>
+                                    <span style="padding:5px;background:#FFD700;color:#333;border-radius:4px;">d</span>
+                                </div>
+                                <div style="padding:10px 0;font-size:1.2em;">U3 SPACEWAR</div>
+                                <div style="display:flex;justify-content:space-between;">
+                                    <span style="padding:5px;background:#FF9800;color:white;border-radius:4px;">a</span>
+                                    <span style="padding:5px;background:#F44336;color:white;border-radius:4px;">c</span>
+                                    <span style="padding:5px;background:#333;color:white;border-radius:4px;">e</span>
+                                </div>
+                            </div>
+                        </div>
+                        <h4 style="margin-bottom:10px;">Pin Connections:</h4>
+                        <ul style="text-align:left;line-height:2;">
+                            <li><b style="background:#FF9800;color:white;padding:2px 6px;border-radius:4px;">a</b> = Speaker OUTPUT (connect speaker here)</li>
+                            <li><b style="background:#FFD700;color:#333;padding:2px 6px;border-radius:4px;">b</b> = Input 1 (use switch for different sounds)</li>
+                            <li><b style="background:#F44336;color:white;padding:2px 6px;border-radius:4px;">c</b> = Battery PLUS (+)</li>
+                            <li><b style="background:#FFD700;color:#333;padding:2px 6px;border-radius:4px;">d</b> = Input 2 (use button for different sounds)</li>
+                            <li><b style="background:#333;color:white;padding:2px 6px;border-radius:4px;">e</b> = Battery MINUS (-)</li>
+                        </ul>
+                        <p style="margin-top:15px;background:#e3f2fd;padding:10px;border-radius:8px;">👾 8 sounds! Try: both off, b only, d only, both on - then press d multiple times!</p>
+                    `
+                }
+            };
+            const d = details[chipId];
+            document.getElementById('modal-title').textContent = d.title;
+            document.getElementById('modal-body').innerHTML = d.content;
+            document.getElementById('modal-overlay').classList.add('active');
+        }
+
+        function closeModal(event) {
+            if (event && event.target !== document.getElementById('modal-overlay')) return;
+            document.getElementById('modal-overlay').classList.remove('active');
+        }
+
+        // ==================== SOUNDS & EFFECTS ====================
+        function playSound(type) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                gain.gain.value = 0.1;
+
+                if (type === 'click') {
+                    osc.frequency.value = 800;
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.05);
+                } else if (type === 'success') {
+                    osc.frequency.value = 523;
+                    osc.start();
+                    setTimeout(() => osc.frequency.value = 659, 100);
+                    setTimeout(() => osc.frequency.value = 784, 200);
+                    osc.stop(ctx.currentTime + 0.3);
+                }
+            } catch(e) {}
+        }
+
+        function createConfetti() {
+            const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#FFEB3B'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const c = document.createElement('div');
+                    c.style.cssText = `position:fixed;width:10px;height:10px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}vw;top:-10px;border-radius:${Math.random()>0.5?'50%':'0'};animation:fall ${2+Math.random()*2}s linear forwards;z-index:9999;`;
+                    document.body.appendChild(c);
+                    setTimeout(() => c.remove(), 4000);
+                }, i * 30);
+            }
+            if (!document.getElementById('confetti-style')) {
+                const s = document.createElement('style');
+                s.id = 'confetti-style';
+                s.textContent = '@keyframes fall{to{transform:translateY(100vh) rotate(720deg);opacity:0;}}';
+                document.head.appendChild(s);
+            }
+        }
+
+        // ==================== INIT ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderComponents();
+            renderProjects();
+            renderBadges();
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
